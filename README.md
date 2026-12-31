@@ -20,6 +20,24 @@ and copyright headers are retained in the source.
 - Standalone stand-ins replace the PowerToys runtime dependencies, so the app,
   helper, and service run without a full PowerToys installation.
 
+## Credits & Attribution
+
+CouchKVM is a fork of **Mouse Without Borders**, originally created in 2011 by
+**Truong Do ([truong2d](https://github.com/truong2d))** as a Microsoft Garage
+side project (standalone releases: [truong2d/mm](https://github.com/truong2d/mm),
+info: [aka.ms/mm](http://aka.ms/mm)), and later adopted into **Microsoft
+PowerToys** where it is maintained by Microsoft and the community
+([microsoft/PowerToys](https://github.com/microsoft/PowerToys)).
+
+This project is based on the PowerToys source at **v0.104.3581** (MIT license).
+Microsoft's LICENSE file and copyright headers are retained throughout the
+source tree. CouchKVM's contribution is decoupling the app from the PowerToys
+runtime (stand-in shims for the settings, telemetry, GPO, and logging
+dependencies) plus the CouchKVM branding, installer, and release automation.
+
+- Upstream PowerToys source: [microsoft/PowerToys](https://github.com/microsoft/PowerToys) — `src/modules/MouseWithoutBorders`, `src/modules/MouseWithoutBordersHelper`, `src/modules/MouseWithoutBordersSvc`
+- Original standalone project: [truong2d/mm](https://github.com/truong2d/mm)
+
 ## Requirements
 
 - Windows 10/11 x64
