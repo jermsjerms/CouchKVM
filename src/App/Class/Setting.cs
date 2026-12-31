@@ -392,6 +392,28 @@ namespace MouseWithoutBorders.Class
         [JsonIgnore]
         internal bool TransferFileIsGpoConfigured => GPOWrapper.GetConfiguredMwbFileTransferEnabledValue() == GpoRuleConfigured.Disabled;
 
+        internal bool KeepOnTop
+        {
+            get
+            {
+                lock (_loadingSettingsLock)
+                {
+                    return _properties.KeepOnTop;
+                }
+            }
+
+            set
+            {
+                lock (_loadingSettingsLock)
+                {
+                    _properties.KeepOnTop = value;
+                    if (!PauseInstantSaving)
+                    {
+                        SaveSettings();
+                    }
+                }
+            }
+        }
         internal bool MatrixOneRow
         {
             get

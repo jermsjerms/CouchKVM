@@ -37,6 +37,7 @@ using Microsoft.PowerToys.Telemetry;
 using MouseWithoutBorders.Telemetry;
 using Microsoft.Win32.SafeHandles;
 using MouseWithoutBorders.Core;
+using Microsoft.Win32;
 using Newtonsoft.Json;
 using StreamJsonRpc;
 
@@ -59,6 +60,62 @@ namespace MouseWithoutBorders.Class
 
         public static bool ShowServiceModeErrorTooltip;
 
+        private static bool TryStartStoppedServiceAndExit()
+        {
+            try
+            {
+                using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+                using var key = baseKey.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + ServiceName);
+                if (key == null)
+                {
+                    return false; // Service not installed
+                }
+
+                using var sc = new ServiceController(ServiceName);
+                if (sc.Status != ServiceControllerStatus.Stopped)
+                {
+                    return false; // Already running or starting
+                }
+
+                var psi = new ProcessStartInfo("sc.exe", "start " + ServiceName)
+                {
+                    UseShellExecute = true,
+                    Verb = "runas",
+                };
+
+                using var p = Process.Start(psi);
+                if (p == null)
+                {
+                    return false;
+                }
+
+                p.WaitForExit();
+                if (p.ExitCode != 0)
+                {
+                    return false;
+                }
+
+                // Wait briefly for the service-launched instance to take over.
+                for (int i = 0; i < 30 && sc.Status != ServiceControllerStatus.Running; i++)
+                {
+                    Thread.Sleep(200);
+                    sc.Refresh();
+                }
+
+                if (sc.Status == ServiceControllerStatus.Running)
+                {
+                    Logger.Log("Started service " + ServiceName + ". Exiting so the service-launched instance takes over.");
+                    Environment.Exit(0);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Couldn't start the service. Continuing in user mode.");
+                Logger.Log(ex);
+            }
+
+            return false;
+        }
         [STAThread]
         private static void Main()
         {
@@ -136,6 +193,11 @@ namespace MouseWithoutBorders.Class
                     {
                         SettingsHelper.UserLocalAppDataPath = args[2].Trim();
                     }
+                }
+
+                if (!serviceMode && !runningAsSystem && firstArg == string.Empty)
+                {
+                    TryStartStoppedServiceAndExit();
                 }
 
                 ShutdownWithPowerToys.WaitForPowerToysRunner(etwTrace);

@@ -67,6 +67,7 @@ namespace MouseWithoutBorders
             this.comboBoxEasyMouseOption = new System.Windows.Forms.ComboBox();
             this.checkBoxTransferFile = new System.Windows.Forms.CheckBox();
             this.checkBoxAutoStart = new System.Windows.Forms.CheckBox();
+            this.checkBoxKeepOnTop = new System.Windows.Forms.CheckBox();
             this.toolTipManual = new System.Windows.Forms.ToolTip(this.components);
             this.tabPageOther = new System.Windows.Forms.TabPage();
             this.groupBoxOtherOptions = new System.Windows.Forms.GroupBox();
@@ -682,6 +683,7 @@ namespace MouseWithoutBorders
             // 
             this.groupBoxOtherOptions.Controls.Add(this.checkBoxTransferFile);
             this.groupBoxOtherOptions.Controls.Add(this.checkBoxAutoStart);
+            this.groupBoxOtherOptions.Controls.Add(this.checkBoxKeepOnTop);
             this.groupBoxOtherOptions.Controls.Add(this.checkBoxSendLog);
             this.groupBoxOtherOptions.Controls.Add(this.checkBoxClipNetStatus);
             this.groupBoxOtherOptions.Controls.Add(this.checkBoxSameSubNet);
@@ -1182,6 +1184,7 @@ namespace MouseWithoutBorders
         private PictureBox pictureBoxMouseWithoutBorders;
         private GroupBox groupBoxOtherOptions;
         private CheckBox checkBoxAutoStart;
+        private CheckBox checkBoxKeepOnTop;
         private CheckBox checkBoxDrawMouse;
         private CheckBox checkBoxMouseMoveRelatively;
         private CheckBox checkBoxHideMouse;

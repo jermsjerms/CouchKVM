@@ -902,6 +902,12 @@ namespace MouseWithoutBorders
             return false;
         }
 
+        private void CheckBoxKeepOnTop_CheckedChanged(object sender, EventArgs e)
+        {
+            Setting.Values.KeepOnTop = checkBoxKeepOnTop.Checked;
+            this.TopMost = checkBoxKeepOnTop.Checked;
+        }
+
         private void FrmMatrix_Load(object sender, EventArgs e)
         {
             if (Common.RunWithNoAdminRight)
@@ -919,6 +925,8 @@ namespace MouseWithoutBorders
             checkBoxSendLog.Text = checkBoxSendLog.Text + " [Unsupported!]";
 
             InitAutoStartCheckbox();
+            checkBoxKeepOnTop.Checked = Setting.Values.KeepOnTop;
+            this.TopMost = Setting.Values.KeepOnTop;
 
             checkBoxShareClipboard.Checked = Setting.Values.ShareClipboard;
 

@@ -63,6 +63,9 @@ namespace Microsoft.PowerToys.Settings.UI.Library
         public bool TransferFile { get; set; }
 
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
+        public bool KeepOnTop { get; set; }
+
+        [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool HideMouseAtScreenEdge { get; set; }
 
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
@@ -184,6 +187,7 @@ namespace Microsoft.PowerToys.Settings.UI.Library
             WrapMouse = true;
             ShareClipboard = true;
             TransferFile = true;
+            KeepOnTop = false;
             HideMouseAtScreenEdge = true;
             DrawMouseCursor = true;
             ValidateRemoteMachineIP = false;
