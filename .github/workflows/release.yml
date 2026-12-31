@@ -48,14 +48,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $ver = $env:GITHUB_REF_NAME.TrimStart('v')
           $zip = "CouchKVM-${env:GITHUB_REF_NAME}-win-x64.zip"
           $setup = Get-ChildItem output\CouchKVM-Setup-*.exe | Select-Object -First 1
           $readme = Get-Content README.md -Raw
-          $notes = ''
-          if ($readme -match '(?s)<!--\s*RELEASE-NOTES:START\s*-->(.*?)<!--\s*RELEASE-NOTES:END\s*-->') { $notes = $Matches[1].Trim() }
-          if ($notes) {
-              $notes | Out-File -FilePath notes.md -Encoding utf8
-              gh release create ${env:GITHUB_REF_NAME} $zip $setup.FullName --title "CouchKVM ${env:GITHUB_REF_NAME}" --notes-file notes.md
-          } else {
-              gh release create ${env:GITHUB_REF_NAME} $zip $setup.FullName --title "CouchKVM ${env:GITHUB_REF_NAME}" --generate-notes
-          }
+          $versionNotes = ''
+          if ($readme -match '(?s)<!--\s*RELEASE-NOTES:START\s*-->(.*?)<!--\s*RELEASE-NOTES:END\s*-->') { $versionNotes = $Matches[1].Trim() }
+          $notes = @()
+          $notes += '## Which file should you download?'
+          $notes += ''
+          $notes += "- ``CouchKVM-Setup-$ver.exe`` - **Installer (recommended).** Installs to ``C:\Program Files\CouchKVM``, registers the Windows service and firewall rule, adds Start Menu shortcuts and an uninstaller entry, and cleans up old SplitKVM/PowerToys leftovers when upgrading."
+          $notes += "- ``CouchKVM-v$ver-win-x64.zip`` - **Portable build.** Unzip anywhere and run ``CouchKVM.exe``. No registry, service, firewall, or shortcut changes; if the firewall prompts, allow access on private networks."
+          $notes += ''
+          if ($versionNotes) { $notes += $versionNotes } else { $notes += '_See the commit history for changes in this release._' }
+          ($notes -join "`n") | Out-File -FilePath notes.md -Encoding utf8
+          gh release create ${env:GITHUB_REF_NAME} $zip $setup.FullName --title "CouchKVM ${env:GITHUB_REF_NAME}" --notes-file notes.md
