@@ -85,10 +85,10 @@ $sc.Description = 'Launch CouchKVM'
 $sc.Save()
 
 Write-Host ''
-Start-Service -Name $ServiceName
+# Service is registered but not started; the app runs in user mode by default.
 
 Write-Host 'Install complete.' -ForegroundColor Green
 Write-Host 'Next steps:'
-Write-Host "  1. Start the service:  Start-Service $ServiceName"
-Write-Host '  2. Or run the app directly from the Start Menu shortcut.'
-Write-Host '  3. Configure hosts/keys in the Mouse Without Borders UI.'
+Write-Host "  1. Run the app from the Start Menu shortcut (it runs in user mode)."
+Write-Host '  2. Optional service mode:  Start-Service $ServiceName'
+Write-Host '  3. Configure hosts/keys in the CouchKVM UI.'

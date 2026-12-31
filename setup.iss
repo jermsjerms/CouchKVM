@@ -36,7 +36,6 @@ Name: "{autoprograms}\CouchKVM\CouchKVM"; Filename: "{app}\{#MyAppExeName}"; Wor
 Filename: "sc.exe"; Parameters: "create {#ServiceName} binPath= ""{app}\{#ServiceExe}"" start= demand"; Flags: runhidden
 Filename: "sc.exe"; Parameters: "description {#ServiceName} ""Launches CouchKVM on the active console session."" "; Flags: runhidden
 Filename: "netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#FireWallRule}"" dir=in action=allow program=""{app}\{#MyAppExeName}"" profile=private"; Flags: runhidden
-Filename: "sc.exe"; Parameters: "start {#ServiceName}"; Flags: runhidden
 
 [UninstallRun]
 Filename: "sc.exe"; Parameters: "stop {#ServiceName}"; Flags: runhidden
