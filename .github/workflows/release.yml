@@ -26,9 +26,19 @@ jobs:
           }
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path publish, scripts, README.md, LICENSE* -DestinationPath "CouchKVM-${env:GITHUB_REF_NAME}-win-x64.zip"
+        run: Compress-Archive -Path publish, scripts, assets, README.md, LICENSE* -DestinationPath "CouchKVM-${env:GITHUB_REF_NAME}-win-x64.zip"
       - name: Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME "CouchKVM-${env:GITHUB_REF_NAME}-win-x64.zip" --title "CouchKVM $env:GITHUB_REF_NAME" --generate-notes
+        run: |
+          $zip = "CouchKVM-${env:GITHUB_REF_NAME}-win-x64.zip"
+          $readme = Get-Content README.md -Raw
+          $notes = ''
+          if ($readme -match '(?s)<!--\s*RELEASE-NOTES:START\s*-->(.*?)<!--\s*RELEASE-NOTES:END\s*-->') { $notes = $Matches[1].Trim() }
+          if ($notes) {
+              $notes | Out-File -FilePath notes.md -Encoding utf8
+              gh release create $env:GITHUB_REF_NAME $zip --title "CouchKVM $env:GITHUB_REF_NAME" --notes-file notes.md
+          } else {
+              gh release create $env:GITHUB_REF_NAME $zip --title "CouchKVM $env:GITHUB_REF_NAME" --generate-notes
+          }
