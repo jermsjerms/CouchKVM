@@ -5,8 +5,6 @@
 ![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet&logoColor=white)
 ![Standalone: no PowerToys](https://img.shields.io/badge/Standalone-no%20PowerToys-2ea44f?style=flat-square)
 [![Latest release](https://img.shields.io/github/v/release/jermsjerms/CouchKVM?style=flat-square)](https://github.com/jermsjerms/CouchKVM/releases)
-![Downloads](https://img.shields.io/github/downloads/jermsjerms/CouchKVM/total?style=flat-square)
-[![Release build](https://github.com/jermsjerms/CouchKVM/actions/workflows/release.yml/badge.svg)](https://github.com/jermsjerms/CouchKVM/actions/workflows/release.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
 
 ![CouchKVM Machine Setup](assets/screenshot.png)
