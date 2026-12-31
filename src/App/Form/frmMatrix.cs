@@ -826,7 +826,7 @@ namespace MouseWithoutBorders
             try
             {
                 using var baseKey = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64);
-                using var key = baseKey.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\PowerToys.MWB.Service");
+                using var key = baseKey.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\CouchKVM.Service");
                 if (key == null)
                 {
                     checkBoxAutoStart.Enabled = false;
@@ -857,13 +857,13 @@ namespace MouseWithoutBorders
                 _autoStartUpdating = true;
                 checkBoxAutoStart.Checked = !wantAuto;
                 _autoStartUpdating = false;
-                MessageBox.Show(this, "Failed to change the start type of service PowerToys.MWB.Service.", "SplitKVM", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Failed to change the start type of service CouchKVM.Service.", "SplitKVM", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
         private bool SetServiceStartType(string startType)
         {
-            string args = "config PowerToys.MWB.Service start= " + startType;
+            string args = "config CouchKVM.Service start= " + startType;
 
             try
             {
@@ -901,7 +901,7 @@ namespace MouseWithoutBorders
                 }
 
                 using var baseKey = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64);
-                using var key = baseKey.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\PowerToys.MWB.Service");
+                using var key = baseKey.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\CouchKVM.Service");
                 if (key != null)
                 {
                     int start = Convert.ToInt32(key.GetValue("Start", 3));

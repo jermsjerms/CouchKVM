@@ -463,7 +463,7 @@ namespace MouseWithoutBorders.Class
                         if (ctrlDown && altDown)
                         {
                             ctrlDown = altDown = false;
-                            new ServiceController("MouseWithoutBordersSvc").Start(Args);
+                            new ServiceController("CouchKVM.Service").Start(Args);
                         }
 
                         break;

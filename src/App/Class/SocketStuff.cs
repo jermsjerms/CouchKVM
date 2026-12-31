@@ -2173,7 +2173,7 @@ namespace MouseWithoutBorders.Class
                     }
 
                     _ = Launch.CreateLowIntegrityProcess(
-                        "\"" + Path.GetDirectoryName(Application.ExecutablePath) + "\\MouseWithoutBordersHelper.exe\"",
+                        "\"" + Path.GetDirectoryName(Application.ExecutablePath) + "\\CouchKVM.Helper.exe\"",
                         "InternalError" + " \"" + msg + "\"",
                         0,
                         false,

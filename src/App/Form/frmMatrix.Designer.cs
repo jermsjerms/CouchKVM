@@ -675,7 +675,7 @@ namespace MouseWithoutBorders
             this.checkBoxAutoStart.Size = new System.Drawing.Size(196, 17);
             this.checkBoxAutoStart.TabIndex = 179;
             this.checkBoxAutoStart.Text = "Start automatically with Windows";
-            this.toolTip.SetToolTip(this.checkBoxAutoStart, "Sets the start type of service PowerToys.MWB.Service to automatic or manual.");
+            this.toolTip.SetToolTip(this.checkBoxAutoStart, "Sets the start type of service CouchKVM.Service to automatic or manual.");
             this.checkBoxAutoStart.UseVisualStyleBackColor = true;
             this.checkBoxAutoStart.CheckedChanged += new System.EventHandler(this.CheckBoxAutoStart_CheckedChanged);
             // 

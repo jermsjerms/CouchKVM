@@ -24,7 +24,7 @@ namespace MouseWithoutBordersService
     {
         private readonly ILogger<Worker> _logger;
         private readonly Action<ILogger, string, Exception> _infoLogger;
-        private readonly string processName = "PowerToys.MouseWithoutBorders";
+        private readonly string processName = "CouchKVM";
         private readonly IHostApplicationLifetime _lifetime;
 
         private string[] _cmdArgs;

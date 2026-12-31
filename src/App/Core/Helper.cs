@@ -30,7 +30,7 @@ namespace MouseWithoutBorders.Core;
 internal static class Helper
 {
     internal const string HELPER_FORM_TEXT = "Mouse without Borders Helper";
-    internal const string HelperProcessName = "PowerToys.MouseWithoutBordersHelper";
+    internal const string HelperProcessName = "CouchKVM.Helper";
 #pragma warning disable SA1307 // Accessible fields should begin with upper-case letter
     internal static bool signalHelperToExit;
     internal static bool signalWatchDogToExit;
@@ -319,7 +319,7 @@ internal static class Helper
 
             Clipboard.HasSwitchedMachineSinceLastCopy = true;
 
-            // Common.CreateLowIntegrityProcess("\"" + Path.GetDirectoryName(Application.ExecutablePath) + "\\MouseWithoutBordersHelper.exe\"", string.Empty, 0, false, 0);
+            // Common.CreateLowIntegrityProcess("\"" + Path.GetDirectoryName(Application.ExecutablePath) + "\\CouchKVM.Helper.exe\"", string.Empty, 0, false, 0);
             var processes = Process.GetProcessesByName(HelperProcessName);
             if (processes?.Length == 0)
             {

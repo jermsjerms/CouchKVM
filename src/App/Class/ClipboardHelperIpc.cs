@@ -13,14 +13,14 @@ namespace MouseWithoutBorders;
 
 internal static class ClipboardHelperIpc
 {
-    private const string HelperExecutableName = "PowerToys.MouseWithoutBordersHelper.exe";
+    private const string HelperExecutableName = "CouchKVM.Helper.exe";
     private const int ConnectionTimeoutMilliseconds = 10_000;
 
     internal static string GetPipeName(int sessionId)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(sessionId);
 
-        return $"PowerToys.MouseWithoutBorders.v2.ClipboardHelper.Session.{sessionId}";
+        return $"CouchKVM.v2.ClipboardHelper.Session.{sessionId}";
     }
 
     internal static string VerifyClient(NamedPipeServerStream stream, SecurityIdentifier intendedUser, int sessionId)

@@ -43,7 +43,7 @@ internal static class Service
 
         Task task = Task.Run(() =>
         {
-            Process[] ps = Process.GetProcessesByName("MouseWithoutBordersSvc");
+            Process[] ps = Process.GetProcessesByName("CouchKVM.Service");
 
             if (ps.Length != 0)
             {
@@ -55,13 +55,13 @@ internal static class Service
 
                 foreach (Process pp in ps)
                 {
-                    Logger.Log(string.Format(CultureInfo.InvariantCulture, "Killing process MouseWithoutBordersSvc {0}.", pp.Id));
+                    Logger.Log(string.Format(CultureInfo.InvariantCulture, "Killing process CouchKVM.Service {0}.", pp.Id));
                     pp.KillProcess();
                 }
             }
 
             lastStartServiceTime = DateTime.UtcNow;
-            ServiceController service = new("MouseWithoutBordersSvc");
+            ServiceController service = new("CouchKVM.Service");
 
             try
             {
@@ -89,7 +89,7 @@ internal static class Service
                 while (service.Status != ServiceControllerStatus.Stopped && c++ < 5)
                 {
                     Thread.Sleep(1000);
-                    service = new ServiceController("MouseWithoutBordersSvc");
+                    service = new ServiceController("CouchKVM.Service");
                 }
 
                 if (string.IsNullOrWhiteSpace(desktopToRunMouseWithoutBordersOn))

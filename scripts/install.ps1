@@ -5,12 +5,23 @@ $ErrorActionPreference = 'Stop'
 
 $RepoRoot   = Split-Path -Parent $PSScriptRoot
 $PublishDir = Join-Path $RepoRoot 'publish'
-$InstallDir = 'C:\Program Files\SplitKVM'
-$ServiceName = 'PowerToys.MWB.Service'
-$ServiceExe  = 'PowerToys.MouseWithoutBordersService.exe'
-$AppExe      = 'PowerToys.MouseWithoutBorders.exe'
-$DisplayName = 'Mouse Without Borders Service (SplitKVM)'
+$InstallDir = 'C:\Program Files\CouchKVM'
+$ServiceName = 'CouchKVM.Service'
+$ServiceExe  = 'CouchKVM.Service.exe'
+$AppExe      = 'CouchKVM.exe'
+$DisplayName = 'CouchKVM Service'
 
+# --- legacy cleanup (SplitKVM / PowerToys-era builds) ---
+$legacySvc = Get-Service 'PowerToys.MWB.Service' -ErrorAction SilentlyContinue
+if ($legacySvc) {
+    if ($legacySvc.Status -ne 'Stopped') { Stop-Service 'PowerToys.MWB.Service' -Force -ErrorAction SilentlyContinue }
+    & sc.exe delete 'PowerToys.MWB.Service' | Out-Null
+    Start-Sleep -Seconds 1
+}
+Remove-NetFirewallRule -DisplayName 'SplitKVM MouseWithoutBorders' -ErrorAction SilentlyContinue
+Get-Process -Name 'PowerToys.MouseWithoutBorders*' -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep -Seconds 1
+if (Test-Path 'C:\Program Files\SplitKVM') { Remove-Item 'C:\Program Files\SplitKVM' -Recurse -Force -ErrorAction SilentlyContinue }
 # --- admin check ---
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $principal = New-Object Security.Principal.WindowsPrincipal($identity)
@@ -30,11 +41,11 @@ if ($existing) {
 }
 
 # Stop app processes running from the install dir so files can be replaced
-Get-Process -Name 'PowerToys.MouseWithoutBorders*' -ErrorAction SilentlyContinue |
+Get-Process -Name 'CouchKVM*' -ErrorAction SilentlyContinue |
     Where-Object { $_.Path -and $_.Path.StartsWith($InstallDir, [StringComparison]::OrdinalIgnoreCase) } |
     ForEach-Object { Write-Host "Stopping $($_.Name) (PID $($_.Id))..."; Stop-Process -Id $_.Id -Force }
 Start-Sleep -Seconds 1
-$conflict = Get-Process -Name 'PowerToys.MouseWithoutBorders*' -ErrorAction SilentlyContinue |
+$conflict = Get-Process -Name 'CouchKVM*' -ErrorAction SilentlyContinue |
     Where-Object { $_.Path -and $_.Path.StartsWith($InstallDir, [StringComparison]::OrdinalIgnoreCase) -eq $false }
 if ($conflict) {
     $paths = ($conflict | Select-Object -ExpandProperty Path -Unique) -join '; '
@@ -59,18 +70,18 @@ sc.exe description $ServiceName "Launches Mouse Without Borders on the active co
 
 # --- firewall: inbound for app exe, Private profile only ---
 $appPath = Join-Path $InstallDir $AppExe
-if (-not (Get-NetFirewallRule -DisplayName "SplitKVM MouseWithoutBorders" -ErrorAction SilentlyContinue)) {
-    New-NetFirewallRule -DisplayName 'SplitKVM MouseWithoutBorders' -Direction Inbound -Program $appPath -Action Allow -Profile Private | Out-Null
+if (-not (Get-NetFirewallRule -DisplayName "CouchKVM" -ErrorAction SilentlyContinue)) {
+    New-NetFirewallRule -DisplayName 'CouchKVM' -Direction Inbound -Program $appPath -Action Allow -Profile Private | Out-Null
 }
 
 # --- Start Menu shortcut ---
-$lnkDir = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\SplitKVM'
+$lnkDir = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\CouchKVM'
 New-Item -ItemType Directory -Force -Path $lnkDir | Out-Null
 $ws = New-Object -ComObject WScript.Shell
-$sc = $ws.CreateShortcut((Join-Path $lnkDir 'SplitKVM.lnk'))
+$sc = $ws.CreateShortcut((Join-Path $lnkDir 'CouchKVM.lnk'))
 $sc.TargetPath = $appPath
 $sc.WorkingDirectory = $InstallDir
-$sc.Description = 'Launch Mouse Without Borders (SplitKVM)'
+$sc.Description = 'Launch CouchKVM'
 $sc.Save()
 
 Write-Host ''

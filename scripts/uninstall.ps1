@@ -3,9 +3,9 @@
 param()
 $ErrorActionPreference = 'Stop'
 
-$InstallDir  = 'C:\Program Files\SplitKVM'
-$ServiceName = 'PowerToys.MWB.Service'
-$DisplayName = 'SplitKVM MouseWithoutBorders'
+$InstallDir  = 'C:\Program Files\CouchKVM'
+$ServiceName = 'CouchKVM.Service'
+$DisplayName = 'CouchKVM'
 
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $principal = New-Object Security.Principal.WindowsPrincipal($identity)
@@ -14,7 +14,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     exit 1
 }
 
-Get-Process -Name 'PowerToys.MouseWithoutBorders*' -ErrorAction SilentlyContinue |
+Get-Process -Name 'CouchKVM*' -ErrorAction SilentlyContinue |
     Where-Object { $_.Path -and $_.Path.StartsWith($InstallDir, [StringComparison]::OrdinalIgnoreCase) } |
     Stop-Process -Force -ErrorAction SilentlyContinue
 
@@ -24,9 +24,9 @@ if ($svc) {
     & sc.exe delete $ServiceName | Out-Null
 }
 
-Remove-NetFirewallRule -DisplayName 'SplitKVM MouseWithoutBorders' -ErrorAction SilentlyContinue
+Remove-NetFirewallRule -DisplayName 'CouchKVM' -ErrorAction SilentlyContinue
 
-$lnk = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\SplitKVM'
+$lnk = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\CouchKVM'
 if (Test-Path $lnk) { Remove-Item $lnk -Recurse -Force }
 
 if (Test-Path $InstallDir) { Remove-Item $InstallDir -Recurse -Force -ErrorAction SilentlyContinue }

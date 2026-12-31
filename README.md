@@ -31,14 +31,14 @@ and copyright headers are retained in the source.
 From the repository root, publish the three projects (App, Helper, Service) into `.\publish`:
 
 ```powershell
-dotnet publish src\App\MouseWithoutBorders.csproj           -c Release -r win-x64 --self-contained true -o .\publish
-dotnet publish src\App\Helper\MouseWithoutBordersHelper.csproj -c Release -r win-x64 --self-contained true -o .\publish
-dotnet publish src\App\Service\MouseWithoutBordersService.csproj -c Release -r win-x64 --self-contained true -o .\publish
+dotnet publish src\App\CouchKVM.csproj           -c Release -r win-x64 --self-contained true -o .\publish
+dotnet publish src\App\Helper\CouchKVM.Helper.csproj -c Release -r win-x64 --self-contained true -o .\publish
+dotnet publish src\App\Service\CouchKVM.Service.csproj -c Release -r win-x64 --self-contained true -o .\publish
 ```
 
 ## Install
 
-Run the installer elevated (it copies `.\publish` to `C:\Program Files\SplitKVM`
+Run the installer elevated (it copies `.\publish` to `C:\Program Files\CouchKVM`
 and registers the service):
 
 ```powershell
@@ -46,8 +46,8 @@ and registers the service):
 .\scripts\install.ps1
 ```
 
-On each machine, launch `PowerToys.MouseWithoutBorders.exe` from
-`C:\Program Files\SplitKVM`, enter the pairing key of `<PC-NAME>`, and accept
+On each machine, launch `CouchKVM.exe` from
+`C:\Program Files\CouchKVM`, enter the pairing key of `<PC-NAME>`, and accept
 the connection from the other machine.
 
 ## Uninstall
@@ -68,4 +68,12 @@ Each release's notes are pulled automatically from the section between the marke
 below by the release workflow. Keep the current version's notes here.
 
 <!-- RELEASE-NOTES:START -->
+## v1.0.1
+
+- Full rebrand to **CouchKVM**: executables renamed to `CouchKVM.exe`, `CouchKVM.Helper.exe` and `CouchKVM.Service.exe`; install folder is now `C:\Program Files\CouchKVM`
+- Windows service, firewall rule and Start Menu entries renamed accordingly (service `CouchKVM.Service`, rule `CouchKVM`)
+- New Inno Setup installer (`CouchKVM-Setup-1.0.1.exe`) that automatically removes legacy SplitKVM/PowerToys-era services, processes, firewall rules and install folders when upgrading
+- Satellite resource folders trimmed to English only, greatly shrinking the installer
+- Existing pairing and security settings are preserved across the upgrade
+
 <!-- RELEASE-NOTES:END -->

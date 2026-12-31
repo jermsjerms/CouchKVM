@@ -54,7 +54,7 @@ namespace MouseWithoutBorders.Class
 {
     internal static class Program
     {
-        private static readonly string ServiceName = "PowerToys.MWB.Service";
+        private static readonly string ServiceName = "CouchKVM.Service";
 
         private static readonly string ServiceModeArg = "UseService";
 
@@ -486,7 +486,7 @@ namespace MouseWithoutBorders.Class
 
             public void Shutdown()
             {
-                Process[] ps = Process.GetProcessesByName("PowerToys.MouseWithoutBorders");
+                Process[] ps = Process.GetProcessesByName("CouchKVM");
                 Process me = Process.GetCurrentProcess();
 
                 foreach (Process p in ps)

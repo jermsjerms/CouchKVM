@@ -258,7 +258,7 @@ namespace MouseWithoutBorders
     internal static class EventLogger
     {
 #if MM_HELPER
-        private const string EventSourceName = "MouseWithoutBordersHelper";
+        private const string EventSourceName = "CouchKVMHelper";
 #else
         private const string EventSourceName = "MouseWithoutBorders";
 #endif

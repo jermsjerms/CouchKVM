@@ -43,7 +43,7 @@ namespace MouseWithoutBordersService
             var host = builder
             .UseWindowsService(options =>
             {
-                options.ServiceName = "PowerToys.MWB.Service";
+                options.ServiceName = "CouchKVM.Service";
             })
             .ConfigureServices(services =>
             {

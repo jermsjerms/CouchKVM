@@ -6,7 +6,9 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
-    <AssemblyName>PowerToys.MouseWithoutBordersHelper</AssemblyName>    
+    <AssemblyName>CouchKVM.Helper</AssemblyName>
+    <Product>CouchKVM</Product>
+    <AssemblyTitle>CouchKVM Helper</AssemblyTitle>    
     <DisableWinExeOutputInference>true</DisableWinExeOutputInference>    
     <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
     <OutputPath>$(RepoRoot)$(Platform)\$(Configuration)</OutputPath>
@@ -59,7 +61,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="MouseWithoutBordersHelper.exe.manifest">
+    <None Update="CouchKVM.Helper.exe.manifest">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
@@ -71,13 +73,13 @@
     <PackageReference Include="StreamJsonRpc" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\Settings\Settings.csproj" />
+    <ProjectReference Include="..\..\Settings\CouchKVM.Settings.csproj" />
   </ItemGroup>
   <PropertyGroup>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\Shim\Shim.csproj" />
+    <ProjectReference Include="..\..\Shim\CouchKVM.Shim.csproj" />
   </ItemGroup>
 </Project>
 
