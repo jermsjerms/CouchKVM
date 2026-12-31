@@ -1,0 +1,8 @@
+bin/
+obj/
+
+**/AnyCPU/
+publish/
+
+logs/
+*.log

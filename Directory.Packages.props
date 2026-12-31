@@ -1,0 +1,14 @@
+<Project>
+  <ItemGroup>
+    <PackageVersion Include="MessagePack" Version="3.1.9" />
+    <PackageVersion Include="Microsoft.Bcl.AsyncInterfaces" Version="$(DotNetRuntimePackageVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(DotNetRuntimePackageVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(DotNetRuntimePackageVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(DotNetRuntimePackageVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.WindowsServices" Version="$(DotNetRuntimePackageVersion)" />
+    <PackageVersion Include="StreamJsonRpc" Version="2.21.69" />
+    <PackageVersion Include="System.ServiceProcess.ServiceController" Version="$(DotNetRuntimePackageVersion)" />
+      <PackageVersion Include="System.IO.Abstractions" Version="23.1.1" />
+  </ItemGroup>
+</Project>
+
