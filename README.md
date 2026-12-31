@@ -1,4 +1,4 @@
-﻿# SplitKVM
+# CouchKVM
 
 Unofficial standalone build of Microsoft PowerToys **Mouse Without Borders v0.104.3581**.
 This project is **not affiliated with or endorsed by Microsoft**. Microsoft's LICENSE
@@ -15,7 +15,7 @@ and copyright headers are retained in the source.
 
 - Windows 10/11 x64
 - .NET SDK 8.0 (for building)
-- Two or more PCs on the same network, each with SplitKVM installed
+- Two or more PCs on the same network, each with CouchKVM installed
 
 ## Build
 
@@ -50,5 +50,5 @@ the connection from the other machine.
 
 ## Notes
 
-- Do **not** run SplitKVM alongside PowerToys Mouse Without Borders on the same
+- Do **not** run CouchKVM alongside PowerToys Mouse Without Borders on the same
   machines; they conflict over input hooks and the network protocol.
