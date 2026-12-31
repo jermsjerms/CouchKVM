@@ -131,7 +131,7 @@ namespace MouseWithoutBorders
             this.toolTip.InitialDelay = 100;
             this.toolTip.ReshowDelay = 20;
             this.toolTip.ToolTipIcon = System.Windows.Forms.ToolTipIcon.Info;
-            this.toolTip.ToolTipTitle = "Microsoft® Visual Studio® 2010";
+            this.toolTip.ToolTipTitle = "MicrosoftÂ® Visual StudioÂ® 2010";
             // 
             // comboBoxLockMachine
             // 
@@ -313,7 +313,7 @@ namespace MouseWithoutBorders
             this.checkBoxDrawMouse.AutoSize = true;
             this.checkBoxDrawMouse.Checked = true;
             this.checkBoxDrawMouse.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkBoxDrawMouse.Location = new System.Drawing.Point(9, 118);
+            this.checkBoxDrawMouse.Location = new System.Drawing.Point(9, 107);
             this.checkBoxDrawMouse.Name = "checkBoxDrawMouse";
             this.checkBoxDrawMouse.Size = new System.Drawing.Size(117, 17);
             this.checkBoxDrawMouse.TabIndex = 171;
@@ -328,7 +328,7 @@ namespace MouseWithoutBorders
             this.checkBoxMouseMoveRelatively.AutoSize = true;
             this.checkBoxMouseMoveRelatively.Checked = true;
             this.checkBoxMouseMoveRelatively.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkBoxMouseMoveRelatively.Location = new System.Drawing.Point(268, 53);
+            this.checkBoxMouseMoveRelatively.Location = new System.Drawing.Point(268, 59);
             this.checkBoxMouseMoveRelatively.Name = "checkBoxMouseMoveRelatively";
             this.checkBoxMouseMoveRelatively.Size = new System.Drawing.Size(131, 17);
             this.checkBoxMouseMoveRelatively.TabIndex = 170;
@@ -343,7 +343,7 @@ namespace MouseWithoutBorders
             this.checkBoxHideMouse.AutoSize = true;
             this.checkBoxHideMouse.Checked = true;
             this.checkBoxHideMouse.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkBoxHideMouse.Location = new System.Drawing.Point(9, 96);
+            this.checkBoxHideMouse.Location = new System.Drawing.Point(9, 83);
             this.checkBoxHideMouse.Name = "checkBoxHideMouse";
             this.checkBoxHideMouse.Size = new System.Drawing.Size(156, 17);
             this.checkBoxHideMouse.TabIndex = 169;
@@ -357,7 +357,7 @@ namespace MouseWithoutBorders
             // checkBoxBlockMouseAtCorners
             // 
             this.checkBoxBlockMouseAtCorners.AutoSize = true;
-            this.checkBoxBlockMouseAtCorners.Location = new System.Drawing.Point(268, 75);
+            this.checkBoxBlockMouseAtCorners.Location = new System.Drawing.Point(268, 83);
             this.checkBoxBlockMouseAtCorners.Name = "checkBoxBlockMouseAtCorners";
             this.checkBoxBlockMouseAtCorners.Size = new System.Drawing.Size(172, 17);
             this.checkBoxBlockMouseAtCorners.TabIndex = 172;
@@ -383,7 +383,7 @@ namespace MouseWithoutBorders
             this.checkBoxBlockScreenSaver.AutoSize = true;
             this.checkBoxBlockScreenSaver.Checked = true;
             this.checkBoxBlockScreenSaver.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkBoxBlockScreenSaver.Location = new System.Drawing.Point(268, 32);
+            this.checkBoxBlockScreenSaver.Location = new System.Drawing.Point(268, 35);
             this.checkBoxBlockScreenSaver.Name = "checkBoxBlockScreenSaver";
             this.checkBoxBlockScreenSaver.Size = new System.Drawing.Size(211, 17);
             this.checkBoxBlockScreenSaver.TabIndex = 168;
@@ -396,7 +396,7 @@ namespace MouseWithoutBorders
             // checkBoxHideLogo
             // 
             this.checkBoxHideLogo.AutoSize = true;
-            this.checkBoxHideLogo.Location = new System.Drawing.Point(9, 75);
+            this.checkBoxHideLogo.Location = new System.Drawing.Point(9, 59);
             this.checkBoxHideLogo.Name = "checkBoxHideLogo";
             this.checkBoxHideLogo.Size = new System.Drawing.Size(164, 17);
             this.checkBoxHideLogo.TabIndex = 167;
@@ -410,7 +410,7 @@ namespace MouseWithoutBorders
             this.checkBoxShareClipboard.AutoSize = true;
             this.checkBoxShareClipboard.Checked = true;
             this.checkBoxShareClipboard.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkBoxShareClipboard.Location = new System.Drawing.Point(9, 32);
+            this.checkBoxShareClipboard.Location = new System.Drawing.Point(9, 35);
             this.checkBoxShareClipboard.Name = "checkBoxShareClipboard";
             this.checkBoxShareClipboard.Size = new System.Drawing.Size(101, 17);
             this.checkBoxShareClipboard.TabIndex = 165;
@@ -447,7 +447,7 @@ namespace MouseWithoutBorders
             // checkBoxReverseLookup
             // 
             this.checkBoxReverseLookup.AutoSize = true;
-            this.checkBoxReverseLookup.Location = new System.Drawing.Point(9, 141);
+            this.checkBoxReverseLookup.Location = new System.Drawing.Point(9, 131);
             this.checkBoxReverseLookup.Name = "checkBoxReverseLookup";
             this.checkBoxReverseLookup.Size = new System.Drawing.Size(196, 17);
             this.checkBoxReverseLookup.TabIndex = 173;
@@ -461,7 +461,7 @@ namespace MouseWithoutBorders
             // 
             this.checkBoxVKMap.Enabled = false;
             this.checkBoxVKMap.AutoSize = true;
-            this.checkBoxVKMap.Location = new System.Drawing.Point(268, 98);
+            this.checkBoxVKMap.Location = new System.Drawing.Point(268, 107);
             this.checkBoxVKMap.Name = "checkBoxVKMap";
             this.checkBoxVKMap.Size = new System.Drawing.Size(115, 17);
             this.checkBoxVKMap.TabIndex = 174;
@@ -514,7 +514,7 @@ namespace MouseWithoutBorders
             // checkBoxSameSubNet
             // 
             this.checkBoxSameSubNet.AutoSize = true;
-            this.checkBoxSameSubNet.Location = new System.Drawing.Point(9, 162);
+            this.checkBoxSameSubNet.Location = new System.Drawing.Point(9, 155);
             this.checkBoxSameSubNet.Name = "checkBoxSameSubNet";
             this.checkBoxSameSubNet.Size = new System.Drawing.Size(114, 18);
             this.checkBoxSameSubNet.TabIndex = 175;
@@ -528,7 +528,7 @@ namespace MouseWithoutBorders
             // checkBoxClipNetStatus
             // 
             this.checkBoxClipNetStatus.AutoSize = true;
-            this.checkBoxClipNetStatus.Location = new System.Drawing.Point(268, 119);
+            this.checkBoxClipNetStatus.Location = new System.Drawing.Point(268, 131);
             this.checkBoxClipNetStatus.Name = "checkBoxClipNetStatus";
             this.checkBoxClipNetStatus.Size = new System.Drawing.Size(231, 18);
             this.checkBoxClipNetStatus.TabIndex = 176;
@@ -541,7 +541,7 @@ namespace MouseWithoutBorders
             // checkBoxSendLog
             // 
             this.checkBoxSendLog.AutoSize = true;
-            this.checkBoxSendLog.Location = new System.Drawing.Point(268, 142);
+            this.checkBoxSendLog.Location = new System.Drawing.Point(268, 155);
             this.checkBoxSendLog.Name = "checkBoxSendLog";
             this.checkBoxSendLog.Size = new System.Drawing.Size(95, 18);
             this.checkBoxSendLog.TabIndex = 177;
@@ -641,7 +641,7 @@ namespace MouseWithoutBorders
             this.checkBoxTransferFile.Checked = true;
             this.checkBoxTransferFile.CheckState = System.Windows.Forms.CheckState.Checked;
             this.checkBoxTransferFile.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkBoxTransferFile.Location = new System.Drawing.Point(26, 51);
+            this.checkBoxTransferFile.Location = new System.Drawing.Point(9, 179);
             this.checkBoxTransferFile.Name = "checkBoxTransferFile";
             this.checkBoxTransferFile.Size = new System.Drawing.Size(81, 17);
             this.checkBoxTransferFile.TabIndex = 178;
@@ -653,7 +653,7 @@ namespace MouseWithoutBorders
             // 
             // toolTipManual
             // 
-            this.toolTipManual.ToolTipTitle = "Microsoft® Visual Studio® 2010";
+            this.toolTipManual.ToolTipTitle = "MicrosoftÂ® Visual StudioÂ® 2010";
             // 
             // tabPageOther
             // 
@@ -663,14 +663,14 @@ namespace MouseWithoutBorders
             this.tabPageOther.Location = new System.Drawing.Point(4, 25);
             this.tabPageOther.Name = "tabPageOther";
             this.tabPageOther.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageOther.Size = new System.Drawing.Size(563, 362);
+            this.tabPageOther.Size = new System.Drawing.Size(563, 407);
             this.tabPageOther.TabIndex = 1;
             this.tabPageOther.Text = "Other Options";
             // 
             // checkBoxAutoStart
             // 
             this.checkBoxAutoStart.AutoSize = true;
-            this.checkBoxAutoStart.Location = new System.Drawing.Point(26, 165);
+            this.checkBoxAutoStart.Location = new System.Drawing.Point(268, 179);
             this.checkBoxAutoStart.Name = "checkBoxAutoStart";
             this.checkBoxAutoStart.Size = new System.Drawing.Size(196, 17);
             this.checkBoxAutoStart.TabIndex = 179;
@@ -678,6 +678,18 @@ namespace MouseWithoutBorders
             this.toolTip.SetToolTip(this.checkBoxAutoStart, "Sets the start type of service PowerToys.MWB.Service to automatic or manual.");
             this.checkBoxAutoStart.UseVisualStyleBackColor = true;
             this.checkBoxAutoStart.CheckedChanged += new System.EventHandler(this.CheckBoxAutoStart_CheckedChanged);
+            // 
+            // checkBoxKeepOnTop
+            // 
+            this.checkBoxKeepOnTop.AutoSize = true;
+            this.checkBoxKeepOnTop.Location = new System.Drawing.Point(268, 203);
+            this.checkBoxKeepOnTop.Name = "checkBoxKeepOnTop";
+            this.checkBoxKeepOnTop.Size = new System.Drawing.Size(140, 17);
+            this.checkBoxKeepOnTop.TabIndex = 180;
+            this.checkBoxKeepOnTop.Text = "Keep window on &top";
+            this.toolTip.SetToolTip(this.checkBoxKeepOnTop, "Keeps the settings window on top of all other windows.");
+            this.checkBoxKeepOnTop.UseVisualStyleBackColor = true;
+            this.checkBoxKeepOnTop.CheckedChanged += new System.EventHandler(this.CheckBoxKeepOnTop_CheckedChanged);
             // 
             // groupBoxOtherOptions
             // 
@@ -701,7 +713,7 @@ namespace MouseWithoutBorders
             this.groupBoxOtherOptions.Dock = System.Windows.Forms.DockStyle.Top;
             this.groupBoxOtherOptions.Location = new System.Drawing.Point(3, 3);
             this.groupBoxOtherOptions.Name = "groupBoxOtherOptions";
-            this.groupBoxOtherOptions.Size = new System.Drawing.Size(557, 189);
+            this.groupBoxOtherOptions.Size = new System.Drawing.Size(557, 234);
             this.groupBoxOtherOptions.TabIndex = 163;
             this.groupBoxOtherOptions.TabStop = false;
             // 
@@ -981,7 +993,7 @@ namespace MouseWithoutBorders
             this.tabControlSetting.Location = new System.Drawing.Point(0, 0);
             this.tabControlSetting.Name = "tabControlSetting";
             this.tabControlSetting.SelectedIndex = 0;
-            this.tabControlSetting.Size = new System.Drawing.Size(571, 391);
+            this.tabControlSetting.Size = new System.Drawing.Size(571, 436);
             this.tabControlSetting.TabIndex = 20;
             // 
             // tabPageAdvancedSettings
@@ -1081,7 +1093,7 @@ namespace MouseWithoutBorders
             this.linkLabelHelp.Size = new System.Drawing.Size(124, 13);
             this.linkLabelHelp.TabIndex = 300;
             this.linkLabelHelp.TabStop = true;
-            this.linkLabelHelp.Text = "&Help - http://aka.ms/mm";
+            this.linkLabelHelp.Text = "CouchKVM on GitHub";
             this.linkLabelHelp.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinkLabelHelp_LinkClicked);
             // 
             // linkLabelMiniLog
@@ -1102,7 +1114,7 @@ namespace MouseWithoutBorders
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.SystemColors.Control;
-            this.ClientSize = new System.Drawing.Size(571, 391);
+            this.ClientSize = new System.Drawing.Size(571, 436);
             this.Controls.Add(this.linkLabelHelp);
             this.Controls.Add(this.linkLabelMiniLog);
             this.Controls.Add(this.tabControlSetting);
@@ -1213,3 +1225,4 @@ namespace MouseWithoutBorders
         private CheckBox checkBoxTransferFile;
     }
 }
+
