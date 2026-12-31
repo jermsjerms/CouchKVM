@@ -1,5 +1,16 @@
 # CouchKVM
 
+[![Made with Claude](https://img.shields.io/badge/Made%20with-Claude-D97757?style=flat-square&logo=claude&logoColor=white)](https://claude.ai)
+![Platform: Windows 10 | 11](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)
+![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet&logoColor=white)
+![Standalone: no PowerToys](https://img.shields.io/badge/Standalone-no%20PowerToys-2ea44f?style=flat-square)
+[![Latest release](https://img.shields.io/github/v/release/jermsjerms/CouchKVM?style=flat-square)](https://github.com/jermsjerms/CouchKVM/releases)
+![Downloads](https://img.shields.io/github/downloads/jermsjerms/CouchKVM/total?style=flat-square)
+[![Release build](https://github.com/jermsjerms/CouchKVM/actions/workflows/release.yml/badge.svg)](https://github.com/jermsjerms/CouchKVM/actions/workflows/release.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
+
+![CouchKVM Machine Setup](assets/screenshot.png)
+
 Unofficial standalone build of Microsoft PowerToys **Mouse Without Borders v0.104.3581**.
 This project is **not affiliated with or endorsed by Microsoft**. Microsoft's LICENSE
 and copyright headers are retained in the source.
