@@ -195,7 +195,7 @@ namespace MouseWithoutBorders.Class
                     }
                 }
 
-                if (!serviceMode && !runningAsSystem && firstArg == string.Empty)
+                if (!serviceMode && !runningAsSystem && firstArg == string.Empty && Setting.Values.UseService)
                 {
                     TryStartStoppedServiceAndExit();
                 }
