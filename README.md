@@ -38,7 +38,24 @@ dotnet publish src\App\Service\CouchKVM.Service.csproj -c Release -r win-x64 --s
 
 ## Install
 
-Run the installer elevated (it copies `.\publish` to `C:\Program Files\CouchKVM`
+### Which release file should I download?
+
+Each release provides two files — you only need one:
+
+| File | What it is | Use it when |
+|---|---|---|
+| `CouchKVM-Setup-<version>.exe` | **Installer (recommended).** Installs to `C:\Program Files\CouchKVM`, registers the Windows service and firewall rule, adds Start Menu shortcuts and an uninstaller entry, and automatically removes old SplitKVM/PowerToys-era leftovers when upgrading. | Normal use. If in doubt, download this. |
+| `CouchKVM-v<version>-win-x64.zip` | **Portable build.** The raw application files, nothing more. No registry changes, no service registration, no firewall rule, no shortcuts. | Quick testing, running from a USB stick, or when you don't want to install anything. |
+
+**Installer:** download the `.exe`, right-click -> *Run as administrator*, follow the wizard.
+
+**Portable:** unzip anywhere and run `CouchKVM.exe`. Input sharing works the same,
+but the service and firewall rule are not registered — if Windows Firewall prompts,
+allow access on private networks.
+
+### Install from source
+
+Run the install script elevated (it copies `.\publish` to `C:\Program Files\CouchKVM`
 and registers the service):
 
 ```powershell
