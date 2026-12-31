@@ -23,7 +23,7 @@ jobs:
           if ($ref -match '^v\d') { $version = $ref.TrimStart('v') } else { $version = '0.0.0' }
           $projects = 'src/App/MouseWithoutBorders.csproj','src/App/Helper/MouseWithoutBordersHelper.csproj','src/App/Service/MouseWithoutBordersService.csproj'
           foreach ($p in $projects) {
-            dotnet publish $p -c Release -r win-x64 --self-contained true -o publish -p:TreatWarningsAsErrors=false -p:Version=$version
+            dotnet publish $p -c Release -r win-x64 --self-contained true -o publish -p:TreatWarningsAsErrors=false -p:Version=$version -p:SatelliteResourceLanguages=en
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - name: Zip
