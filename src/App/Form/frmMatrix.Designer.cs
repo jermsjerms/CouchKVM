@@ -466,7 +466,7 @@ namespace MouseWithoutBorders
             this.checkBoxVKMap.Size = new System.Drawing.Size(115, 17);
             this.checkBoxVKMap.TabIndex = 174;
             this.checkBoxVKMap.Text = "&Use Key Mappings";
-            this.toolTip.SetToolTip(this.checkBoxVKMap, "Use key mappings to translate your key presses. See http://aka.ms/mm for help.");
+            this.toolTip.SetToolTip(this.checkBoxVKMap, "Use key mappings to translate your key presses. See https://github.com/jermsjerms/CouchKVM for help.");
             this.checkBoxVKMap.UseVisualStyleBackColor = true;
             this.checkBoxVKMap.CheckedChanged += new System.EventHandler(this.CheckBoxVKMap_CheckedChanged);
             // 

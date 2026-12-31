@@ -1,4 +1,4 @@
-﻿// Copyright (c) Microsoft Corporation
+// Copyright (c) Microsoft Corporation
 // The Microsoft Corporation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -774,6 +774,19 @@ namespace MouseWithoutBorders
 
         private void LinkLabelHelp_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
+            if (sender != null)
+            {
+                const string url = "https://github.com/jermsjerms/CouchKVM";
+                if (System.Security.Principal.WindowsIdentity.GetCurrent().IsSystem)
+                {
+                    try { System.Windows.Forms.Clipboard.SetText(url); } catch (System.Runtime.InteropServices.ExternalException) { }
+                    System.Windows.Forms.MessageBox.Show(this, "Link copied. Paste it into your browser:\n" + url, "CouchKVM");
+                }
+                else
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+                }
+            }
             linkLabelHelp.Enabled = false;
             linkLabelHelp.Enabled = true;
         }
