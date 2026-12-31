@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -27,18 +28,32 @@ jobs:
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path publish, scripts, assets, README.md, LICENSE* -DestinationPath "CouchKVM-${env:GITHUB_REF_NAME}-win-x64.zip"
+      - name: Installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress | Out-Null
+          $version = "${env:GITHUB_REF_NAME}".TrimStart('v')
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" setup.iss "/DMyAppVersion=$version"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CouchKVM-Setup
+          path: output/CouchKVM-Setup-*.exe
       - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $zip = "CouchKVM-${env:GITHUB_REF_NAME}-win-x64.zip"
+          $setup = Get-ChildItem output\CouchKVM-Setup-*.exe | Select-Object -First 1
           $readme = Get-Content README.md -Raw
           $notes = ''
           if ($readme -match '(?s)<!--\s*RELEASE-NOTES:START\s*-->(.*?)<!--\s*RELEASE-NOTES:END\s*-->') { $notes = $Matches[1].Trim() }
           if ($notes) {
               $notes | Out-File -FilePath notes.md -Encoding utf8
-              gh release create $env:GITHUB_REF_NAME $zip --title "CouchKVM $env:GITHUB_REF_NAME" --notes-file notes.md
+              gh release create ${env:GITHUB_REF_NAME} $zip $setup.FullName --title "CouchKVM ${env:GITHUB_REF_NAME}" --notes-file notes.md
           } else {
-              gh release create $env:GITHUB_REF_NAME $zip --title "CouchKVM $env:GITHUB_REF_NAME" --generate-notes
+              gh release create ${env:GITHUB_REF_NAME} $zip $setup.FullName --title "CouchKVM ${env:GITHUB_REF_NAME}" --generate-notes
           }
