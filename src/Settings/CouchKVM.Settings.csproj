@@ -8,6 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.IO.Abstractions" />
-    <ProjectReference Include="..\Shim\Shim.csproj" />
+    <ProjectReference Include="..\Shim\CouchKVM.Shim.csproj" />
   </ItemGroup>
 </Project>
