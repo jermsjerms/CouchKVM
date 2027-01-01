@@ -952,7 +952,6 @@ namespace MouseWithoutBorders
 
         private void FrmScreen_Shown(object sender, EventArgs e)
         {
-            Logger.Log($"FrmScreen_Shown: RunOnLogonDesktop={Common.RunOnLogonDesktop}.");
             MachineStuff.AssertOneInstancePerDesktopSession();
 
             Common.MainForm = this;

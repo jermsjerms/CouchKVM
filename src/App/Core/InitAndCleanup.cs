@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation
+﻿// Copyright (c) Microsoft Corporation
 // The Microsoft Corporation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -133,7 +133,6 @@ internal static class InitAndCleanup
         SystemEvents.PowerModeChanged += new PowerModeChangedEventHandler(SystemEvents_PowerModeChanged);
         PleaseReopenSocket = 9;
         /* TODO: Telemetry for the matrix? */
-        Logger.Log("InitAndCleanup.Init completed.");
     }
 
     private static void SystemEvents_PowerModeChanged(object sender, PowerModeChangedEventArgs e)
