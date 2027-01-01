@@ -73,6 +73,35 @@ namespace MouseWithoutBorders.Class
             }
         }
 
+        // True when the winlogon (SYSTEM) input-socket owner is alive: its
+        // heartbeat file exists, is fresh (<120s), and its PID is running.
+        private static bool WinlogonInstanceHealthy()
+        {
+            try
+            {
+                string marker = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    @"SplitKVM\winlogon-input-owner.txt");
+                if (!File.Exists(marker))
+                {
+                    return false;
+                }
+
+                if ((DateTime.Now - File.GetLastWriteTime(marker)).TotalSeconds > 120)
+                {
+                    return false;
+                }
+
+                int pid = int.Parse(File.ReadAllText(marker).Trim());
+                using Process p = Process.GetProcessById(pid);
+                return p != null;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private static void EnsureServiceRunning()
         {
             try
@@ -87,7 +116,33 @@ namespace MouseWithoutBorders.Class
                 using var sc = new ServiceController(ServiceName);
                 if (sc.Status != ServiceControllerStatus.Stopped)
                 {
-                    return; // Already running or starting.
+                    // Service is running, but its winlogon instance (which owns the
+                    // input socket for UAC coverage) must be alive and current. If
+                    // the ownership heartbeat is missing or stale, restart the
+                    // service so the winlogon instance respawns now that the
+                    // registry handoff (written just before this call) is available.
+                    if (!WinlogonInstanceHealthy())
+                    {
+                        Logger.Log("Winlogon input owner missing/stale; restarting service to respawn it.");
+                        try
+                        {
+                            sc.Stop();
+                            sc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(20));
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Log("Could not stop service for winlogon respawn: " + ex.Message);
+                        }
+
+                        sc.Start();
+                        for (int i = 0; i < 30 && sc.Status != ServiceControllerStatus.Running; i++)
+                        {
+                            Thread.Sleep(200);
+                            sc.Refresh();
+                        }
+                    }
+
+                    return; // Running (or restarted with a fresh winlogon instance).
                 }
 
                 var psi = new ProcessStartInfo("sc.exe", "start " + ServiceName)
