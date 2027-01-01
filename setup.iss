@@ -40,8 +40,9 @@ Filename: "sc.exe"; Parameters: "create {#ServiceName} binPath= ""{app}\{#Servic
 Filename: "sc.exe"; Parameters: "description {#ServiceName} ""Launches CouchKVM on the active console session."" "; Flags: runhidden
 Filename: "netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#FireWallRule}"""; Flags: runhidden
 Filename: "netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#FireWallRule}"" dir=in action=allow program=""{app}\{#MyAppExeName}"" profile=private"; Flags: runhidden
-Filename: "sc.exe"; Parameters: "config {#ServiceName} start= auto"; Flags: runhidden postinstall skipifsilent; Tasks: autostart
-Filename: "sc.exe"; Parameters: "start {#ServiceName}"; Flags: runhidden postinstall skipifsilent; Tasks: autostart
+Filename: "sc.exe"; Parameters: "config {#ServiceName} start= auto"; Description: "Start CouchKVM automatically when Windows starts"; Flags: runhidden postinstall skipifsilent; Tasks: autostart
+Filename: "sc.exe"; Parameters: "start {#ServiceName}"; Description: "Start CouchKVM now"; Flags: runhidden postinstall skipifsilent; Tasks: autostart
+Filename: "{win}\System32\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -NonInteractive -Command ""$s=New-Object -ComObject WScript.Shell;$c=$s.CreateShortcut('{userdesktop}\CouchKVM.lnk');$c.TargetPath='{app}\{#MyAppExeName}';$c.WorkingDirectory='{app}';$c.Save()"""; Description: "Create a desktop shortcut for CouchKVM"; Flags: runhidden postinstall skipifsilent
 
 [UninstallRun]
 Filename: "sc.exe"; Parameters: "stop {#ServiceName}"; Flags: runhidden
