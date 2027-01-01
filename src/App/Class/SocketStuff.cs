@@ -569,9 +569,11 @@ namespace MouseWithoutBorders.Class
                 if (!skipMessageListener)
                 {
                     skMessageServer = new TcpServer(TcpPort + 1, new ParameterizedThreadStart(TCPServerThread));
+                    skClipboardServer = new TcpServer(TcpPort, new ParameterizedThreadStart(AcceptConnectionAndSendClipboardData));
                 }
-
-                skClipboardServer = new TcpServer(TcpPort, new ParameterizedThreadStart(AcceptConnectionAndSendClipboardData));
+                // When yielding to the winlogon (SYSTEM) instance, skip BOTH listeners:
+                // that instance already bound both ports, and a second bind would fail
+                // with WSAEADDRINUSE and abort the whole socket setup.
             }
             catch (SocketException e)
             {
