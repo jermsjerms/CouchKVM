@@ -60,6 +60,19 @@ namespace MouseWithoutBorders.Class
 
         public static bool ShowServiceModeErrorTooltip;
 
+        private static bool AnyInstanceRunningInThisSession()
+        {
+            try
+            {
+                int sid = Process.GetCurrentProcess().SessionId;
+                return Process.GetProcessesByName(Common.BinaryName).Any(p => p.SessionId == sid);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private static bool IsElevatedInstance()
         {
             try
@@ -228,22 +241,12 @@ namespace MouseWithoutBorders.Class
 
                 if (!serviceMode && !runningAsSystem && firstArg == string.Empty)
                 {
-                    // Claim this desktop's one-instance slot before starting the
-                    // service, so the service-launched default-desktop instance
-                    // yields to this user-facing instance (tray/UI survive).
-                    // Retry briefly: a previous instance may still be releasing the
-                    // slot while we take over (e.g., elevation relaunch below).
-                    if (!MachineStuff.ClaimDesktopInstance(attempts: 10))
-                    {
-                        Logger.Log("*** Another instance is already running on this desktop, exiting...");
-                        return;
-                    }
-
                     // Admin-window coverage requires the injecting process to run at
-                    // high IL. Relaunch ourselves elevated (single UAC prompt); the
-                    // elevated instance inherits this desktop's slot. The service's
-                    // winlogon instance separately covers the UAC secure desktop.
-                    if (!IsElevatedInstance())
+                    // high IL. Relaunch ourselves elevated (single UAC prompt) BEFORE
+                    // claiming the slot, so a medium-IL process never has to open a
+                    // SYSTEM-owned slot event. Skip the relaunch when an instance is
+                    // already running (avoid a pointless UAC prompt on every launch).
+                    if (!IsElevatedInstance() && !AnyInstanceRunningInThisSession())
                     {
                         try
                         {
@@ -260,6 +263,17 @@ namespace MouseWithoutBorders.Class
                         {
                             Logger.Log("Elevation declined or failed; continuing in user mode without admin window coverage: " + ex.Message);
                         }
+                    }
+
+                    // Claim this desktop's one-instance slot before starting the
+                    // service, so the service-launched default-desktop instance
+                    // yields to this user-facing instance (tray/UI survive).
+                    // Retry briefly: a previous instance may still be releasing the
+                    // slot while we take over.
+                    if (!MachineStuff.ClaimDesktopInstance(attempts: 10))
+                    {
+                        Logger.Log("*** Another instance is already running on this desktop, exiting...");
+                        return;
                     }
 
                     // Persist our AppData path so service-launched instances can

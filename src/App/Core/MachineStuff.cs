@@ -1075,14 +1075,29 @@ internal static class MachineStuff
     {
         for (int i = 0; ; i++)
         {
-            oneInstanceCheck = new EventWaitHandle(false, EventResetMode.ManualReset, OneInstanceEventName(), out bool created);
-            if (created || i >= attempts - 1)
+            try
             {
-                return created;
+                oneInstanceCheck = new EventWaitHandle(false, EventResetMode.ManualReset, OneInstanceEventName(), out bool created);
+                if (created)
+                {
+                    return true;
+                }
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Slot event exists but was created by a higher-privilege instance
+                // (e.g., SYSTEM) whose DACL we cannot open. Treat the slot as taken.
+                Logger.Log("One-instance slot is held by a higher-privilege instance; exiting.");
+                return false;
             }
 
-            // Another instance is handing off this slot (e.g., medium-IL -> elevated
-            // relaunch). Give the outgoing process a moment to exit and release the event.
+            if (i >= attempts - 1)
+            {
+                return false;
+            }
+
+            // Another instance may be handing off this slot. Give the outgoing
+            // process a moment to exit and release the event.
             Thread.Sleep(500);
         }
     }
