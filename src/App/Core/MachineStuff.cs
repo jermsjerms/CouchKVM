@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation
+﻿// Copyright (c) Microsoft Corporation
 // The Microsoft Corporation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -1071,10 +1071,20 @@ internal static class MachineStuff
     private static string OneInstanceEventName() =>
         $"Global\\{Application.ProductName}-{FrmAbout.AssemblyVersion}-{WinAPI.GetMyDesktop()}-{Process.GetCurrentProcess().SessionId}";
 
-    internal static bool ClaimDesktopInstance()
+    internal static bool ClaimDesktopInstance(int attempts = 1)
     {
-        oneInstanceCheck = new EventWaitHandle(false, EventResetMode.ManualReset, OneInstanceEventName(), out bool created);
-        return created;
+        for (int i = 0; ; i++)
+        {
+            oneInstanceCheck = new EventWaitHandle(false, EventResetMode.ManualReset, OneInstanceEventName(), out bool created);
+            if (created || i >= attempts - 1)
+            {
+                return created;
+            }
+
+            // Another instance is handing off this slot (e.g., medium-IL -> elevated
+            // relaunch). Give the outgoing process a moment to exit and release the event.
+            Thread.Sleep(500);
+        }
     }
 
     internal static void AssertOneInstancePerDesktopSession()

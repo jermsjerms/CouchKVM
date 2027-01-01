@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation
+﻿// Copyright (c) Microsoft Corporation
 // The Microsoft Corporation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -59,6 +59,19 @@ namespace MouseWithoutBorders.Class
         private static readonly string ServiceModeArg = "UseService";
 
         public static bool ShowServiceModeErrorTooltip;
+
+        private static bool IsElevatedInstance()
+        {
+            try
+            {
+                using var identity = WindowsIdentity.GetCurrent();
+                return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         private static void EnsureServiceRunning()
         {
@@ -218,10 +231,35 @@ namespace MouseWithoutBorders.Class
                     // Claim this desktop's one-instance slot before starting the
                     // service, so the service-launched default-desktop instance
                     // yields to this user-facing instance (tray/UI survive).
-                    if (!MachineStuff.ClaimDesktopInstance())
+                    // Retry briefly: a previous instance may still be releasing the
+                    // slot while we take over (e.g., elevation relaunch below).
+                    if (!MachineStuff.ClaimDesktopInstance(attempts: 10))
                     {
                         Logger.Log("*** Another instance is already running on this desktop, exiting...");
                         return;
+                    }
+
+                    // Admin-window coverage requires the injecting process to run at
+                    // high IL. Relaunch ourselves elevated (single UAC prompt); the
+                    // elevated instance inherits this desktop's slot. The service's
+                    // winlogon instance separately covers the UAC secure desktop.
+                    if (!IsElevatedInstance())
+                    {
+                        try
+                        {
+                            var psi = new ProcessStartInfo(Environment.ProcessPath ?? Application.ExecutablePath)
+                            {
+                                UseShellExecute = true,
+                                Verb = "runas",
+                            };
+                            Process.Start(psi);
+                            Logger.Log("Relaunching elevated for admin/UAC window coverage...");
+                            return;
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Log("Elevation declined or failed; continuing in user mode without admin window coverage: " + ex.Message);
+                        }
                     }
 
                     // Persist our AppData path so service-launched instances can
