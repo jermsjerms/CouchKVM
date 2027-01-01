@@ -138,13 +138,9 @@ namespace MouseWithoutBorders.Class
                     return;
                 }
 
-                string dir = @"C:\ProgramData\SplitKVM";
-                Directory.CreateDirectory(dir);
-                File.WriteAllText(Path.Combine(dir, "lastLocalAppData.txt"), path);
-
-                // Also hand the path off via the registry: the ProgramData file can
-                // carry restrictive ACLs that block writes, whereas HKLM is writable
-                // by this (elevated) instance and readable by the SYSTEM service.
+                // Primary handoff channel: HKLM registry. It is writable by this
+                // (elevated) instance and readable by the SYSTEM service, without
+                // the restrictive ACLs that block the ProgramData file below.
                 try
                 {
                     using var regBase = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
@@ -154,6 +150,18 @@ namespace MouseWithoutBorders.Class
                 catch (Exception regEx)
                 {
                     Logger.Log("Could not persist LocalAppData path to registry: " + regEx.Message);
+                }
+
+                // Best-effort file channel (older service builds read this).
+                try
+                {
+                    string dir = @"C:\ProgramData\SplitKVM";
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllText(Path.Combine(dir, "lastLocalAppData.txt"), path);
+                }
+                catch (Exception fileEx)
+                {
+                    Logger.Log("Could not write ProgramData handoff file (registry channel still applies): " + fileEx.Message);
                 }
             }
             catch (Exception ex)
