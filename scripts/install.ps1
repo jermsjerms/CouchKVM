@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 [CmdletBinding()]
 param()
 $ErrorActionPreference = 'Stop'
@@ -6,22 +6,12 @@ $ErrorActionPreference = 'Stop'
 $RepoRoot   = Split-Path -Parent $PSScriptRoot
 $PublishDir = Join-Path $RepoRoot 'publish'
 $InstallDir = 'C:\Program Files\CouchKVM'
+$LegacyDir  = 'C:\Program Files\SplitKVM'
 $ServiceName = 'CouchKVM.Service'
 $ServiceExe  = 'CouchKVM.Service.exe'
 $AppExe      = 'CouchKVM.exe'
 $DisplayName = 'CouchKVM Service'
 
-# --- legacy cleanup (SplitKVM / PowerToys-era builds) ---
-$legacySvc = Get-Service 'PowerToys.MWB.Service' -ErrorAction SilentlyContinue
-if ($legacySvc) {
-    if ($legacySvc.Status -ne 'Stopped') { Stop-Service 'PowerToys.MWB.Service' -Force -ErrorAction SilentlyContinue }
-    & sc.exe delete 'PowerToys.MWB.Service' | Out-Null
-    Start-Sleep -Seconds 1
-}
-Remove-NetFirewallRule -DisplayName 'SplitKVM MouseWithoutBorders' -ErrorAction SilentlyContinue
-Get-Process -Name 'PowerToys.MouseWithoutBorders*' -ErrorAction SilentlyContinue | Stop-Process -Force
-Start-Sleep -Seconds 1
-if (Test-Path 'C:\Program Files\SplitKVM') { Remove-Item 'C:\Program Files\SplitKVM' -Recurse -Force -ErrorAction SilentlyContinue }
 # --- admin check ---
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $principal = New-Object Security.Principal.WindowsPrincipal($identity)
@@ -30,12 +20,35 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     exit 1
 }
 
+# --- legacy cleanup (SplitKVM / PowerToys-era builds) ---
+$legacySvc = Get-Service 'PowerToys.MWB.Service' -ErrorAction SilentlyContinue
+if ($legacySvc) {
+    $legacyImgPath = (Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\PowerToys.MWB.Service' -Name ImagePath -ErrorAction SilentlyContinue).ImagePath
+    if ($legacyImgPath -and $legacyImgPath.IndexOf($LegacyDir, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+        if ($legacySvc.Status -ne 'Stopped') { Stop-Service 'PowerToys.MWB.Service' -Force -ErrorAction SilentlyContinue }
+        & sc.exe delete 'PowerToys.MWB.Service' | Out-Null
+        Start-Sleep -Seconds 1
+    }
+}
+Remove-NetFirewallRule -DisplayName 'SplitKVM MouseWithoutBorders' -ErrorAction SilentlyContinue
+Get-Process -Name 'PowerToys.MouseWithoutBorders*' -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -and $_.Path.StartsWith($LegacyDir, [StringComparison]::OrdinalIgnoreCase) } |
+    Stop-Process -Force
+Start-Sleep -Seconds 1
+if (Test-Path $LegacyDir) { Remove-Item $LegacyDir -Recurse -Force -ErrorAction SilentlyContinue }
+
 # --- conflict checks ---
 $existing = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
 $prevStartup = if ($existing) { $existing.StartType } else { "Manual" }
+$wasRunning = $false
 if ($existing) {
-    Write-Host "Stopping existing service '$ServiceName'..."
-    Stop-Service -Name $ServiceName -Force -ErrorAction SilentlyContinue
+    $wasRunning = ($existing.Status -eq 'Running')
+    if ($wasRunning) {
+        Write-Host "Stopping existing service '$ServiceName'..."
+        Stop-Service -Name $ServiceName -Force -ErrorAction SilentlyContinue
+        # Wait for the service to fully stop before copying files.
+        $existing.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))
+    }
     & sc.exe delete $ServiceName | Out-Null
     Start-Sleep -Seconds 2
 }
@@ -70,9 +83,8 @@ sc.exe description $ServiceName "Launches Mouse Without Borders on the active co
 
 # --- firewall: inbound for app exe, Private profile only ---
 $appPath = Join-Path $InstallDir $AppExe
-if (-not (Get-NetFirewallRule -DisplayName "CouchKVM" -ErrorAction SilentlyContinue)) {
-    New-NetFirewallRule -DisplayName 'CouchKVM' -Direction Inbound -Program $appPath -Action Allow -Profile Private | Out-Null
-}
+Remove-NetFirewallRule -DisplayName 'CouchKVM' -ErrorAction SilentlyContinue
+New-NetFirewallRule -DisplayName 'CouchKVM' -Direction Inbound -Program $appPath -Action Allow -Profile Private | Out-Null
 
 # --- Start Menu shortcut ---
 $lnkDir = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\CouchKVM'
@@ -83,6 +95,12 @@ $sc.TargetPath = $appPath
 $sc.WorkingDirectory = $InstallDir
 $sc.Description = 'Launch CouchKVM'
 $sc.Save()
+
+# --- restore service state ---
+if ($wasRunning) {
+    Write-Host "Restarting service '$ServiceName'..."
+    Start-Service -Name $ServiceName -ErrorAction SilentlyContinue
+}
 
 Write-Host ''
 # Service is registered but not started; the app runs in user mode by default.

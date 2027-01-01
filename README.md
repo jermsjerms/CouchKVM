@@ -1,4 +1,4 @@
-# CouchKVM
+﻿# CouchKVM
 
 [![Made with Claude](https://img.shields.io/badge/Made%20with-Claude-D97757?style=flat-square&logo=claude&logoColor=white)](https://claude.ai)
 ![Platform: Windows 10 | 11](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)
@@ -16,7 +16,7 @@ and copyright headers are retained in the source.
 ## Changes vs. PowerToys Mouse Without Borders
 
 - Keyboard input follows whichever machine's mouse moved last (focus follows mouse).
-- Optional auto-start of the app at logon.
+- Optional auto-start of the app when Windows boots (not at logon), so it also works on the admin window and lock screen via the CouchKVM service.
 - Standalone stand-ins replace the PowerToys runtime dependencies, so the app,
   helper, and service run without a full PowerToys installation.
 
@@ -35,7 +35,7 @@ source tree. CouchKVM's contribution is decoupling the app from the PowerToys
 runtime (stand-in shims for the settings, telemetry, GPO, and logging
 dependencies) plus the CouchKVM branding, installer, and release automation.
 
-- Upstream PowerToys source: [microsoft/PowerToys](https://github.com/microsoft/PowerToys) — `src/modules/MouseWithoutBorders`, `src/modules/MouseWithoutBordersHelper`, `src/modules/MouseWithoutBordersSvc`
+- Upstream PowerToys source: [microsoft/PowerToys](https://github.com/microsoft/PowerToys) â€” `src/modules/MouseWithoutBorders`, `src/modules/MouseWithoutBordersHelper`, `src/modules/MouseWithoutBordersSvc`
 - Original standalone project: [truong2d/mm](https://github.com/truong2d/mm)
 
 ## Requirements
@@ -58,7 +58,7 @@ dotnet publish src\App\Service\CouchKVM.Service.csproj -c Release -r win-x64 --s
 
 ### Which release file should I download?
 
-Each release provides two files — you only need one:
+Each release provides two files â€” you only need one:
 
 | File | What it is | Use it when |
 |---|---|---|
@@ -67,8 +67,8 @@ Each release provides two files — you only need one:
 
 **Installer:** download the `.exe`, right-click -> *Run as administrator*, follow the wizard.
 
-**Portable:** unzip anywhere and run `CouchKVM.exe`. Input sharing works the same,
-but the service and firewall rule are not registered — if Windows Firewall prompts,
+**Portable:** unzip anywhere and run CouchKVM.exe (it lives inside the publish folder of the zip). Input sharing works the same,
+but the service and firewall rule are not registered â€” if Windows Firewall prompts,
 allow access on private networks.
 
 ### Install from source
@@ -103,6 +103,14 @@ Each release's notes are pulled automatically from the section between the marke
 below by the release workflow. Keep the current version's notes here.
 
 <!-- RELEASE-NOTES:START -->
+## v1.0.2
+
+- Auto-start now happens when Windows boots, not at logon, so the admin window and lock screen are covered
+- New installer option (unchecked by default): *Enable admin window and lock screen support* sets the CouchKVM service to start automatically with Windows; you can also enable it later via *Start automatically with Windows* under Other Options, then restart
+- Installer now stops the CouchKVM service during upgrade and restarts it afterwards if it was running, and only kills CouchKVM.exe / CouchKVM.Helper.exe processes launched from the install directory
+- Firewall rule is deleted before being re-added, so stale rules no longer accumulate
+- Portable zip: CouchKVM.exe is located inside the publish folder
+
 ## v1.0.1
 
 - Full rebrand to **CouchKVM**: executables renamed to `CouchKVM.exe`, `CouchKVM.Helper.exe` and `CouchKVM.Service.exe`; install folder is now `C:\Program Files\CouchKVM`
@@ -112,3 +120,4 @@ below by the release workflow. Keep the current version's notes here.
 - Existing pairing and security settings are preserved across the upgrade
 
 <!-- RELEASE-NOTES:END -->
+

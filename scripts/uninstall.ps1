@@ -18,6 +18,13 @@ Get-Process -Name 'CouchKVM*' -ErrorAction SilentlyContinue |
     Where-Object { $_.Path -and $_.Path.StartsWith($InstallDir, [StringComparison]::OrdinalIgnoreCase) } |
     Stop-Process -Force -ErrorAction SilentlyContinue
 
+# Stop CouchKVM and CouchKVM.Helper processes running from the install dir.
+foreach ($procName in @('CouchKVM', 'CouchKVM.Helper')) {
+    Get-Process -Name $procName -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -and $_.Path.StartsWith($InstallDir, [StringComparison]::OrdinalIgnoreCase) } |
+        Stop-Process -Force -ErrorAction SilentlyContinue
+}
+
 $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
 if ($svc) {
     if ($svc.Status -ne 'Stopped') { Stop-Service -Name $ServiceName -Force }

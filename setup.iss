@@ -1,4 +1,4 @@
-; CouchKVM Inno Setup script - built by the Release workflow (pass /DMyAppVersion=x.y.z)
+﻿; CouchKVM Inno Setup script - built by the Release workflow (pass /DMyAppVersion=x.y.z)
 #define MyAppName "CouchKVM"
 #define MyAppExeName "CouchKVM.exe"
 #define ServiceName "CouchKVM.Service"
@@ -32,10 +32,16 @@ Source: "publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs creat
 [Icons]
 Name: "{autoprograms}\CouchKVM\CouchKVM"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
 
+[Tasks]
+Name: "autostart"; Description: "Enable admin window and lock screen support (starts the CouchKVM service with Windows)"; Flags: unchecked
+
 [Run]
 Filename: "sc.exe"; Parameters: "create {#ServiceName} binPath= ""{app}\{#ServiceExe}"" start= demand"; Flags: runhidden
 Filename: "sc.exe"; Parameters: "description {#ServiceName} ""Launches CouchKVM on the active console session."" "; Flags: runhidden
+Filename: "netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#FireWallRule}"""; Flags: runhidden
 Filename: "netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#FireWallRule}"" dir=in action=allow program=""{app}\{#MyAppExeName}"" profile=private"; Flags: runhidden
+Filename: "sc.exe"; Parameters: "config {#ServiceName} start= auto"; Flags: runhidden postinstall skipifsilent; Tasks: autostart
+Filename: "sc.exe"; Parameters: "start {#ServiceName}"; Flags: runhidden postinstall skipifsilent; Tasks: autostart
 
 [UninstallRun]
 Filename: "sc.exe"; Parameters: "stop {#ServiceName}"; Flags: runhidden
@@ -43,9 +49,13 @@ Filename: "sc.exe"; Parameters: "delete {#ServiceName}"; Flags: runhidden
 Filename: "netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#FireWallRule}"""; Flags: runhidden
 
 [Code]
+var
+  CouchKvmWasRunning: Boolean;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ResultCode: Integer;
+  ImagePath: String;
 begin
   Result := '';
   // Remove legacy SplitKVM / PowerToys-era leftovers so upgrades are clean.
@@ -53,9 +63,35 @@ begin
     '/C sc stop "PowerToys.MWB.Service" >nul 2>&1 & ' +
     'sc delete "PowerToys.MWB.Service" >nul 2>&1 & ' +
     'netsh advfirewall firewall delete rule name="SplitKVM MouseWithoutBorders" >nul 2>&1 & ' +
-    'taskkill /IM "PowerToys.MouseWithoutBorders.exe" /F >nul 2>&1 & ' +
-    'taskkill /IM "PowerToys.MouseWithoutBordersService.exe" /F >nul 2>&1 & ' +
-    'taskkill /IM "MouseWithoutBordersHelper.exe" /F >nul 2>&1 & ' +
     'rmdir /S /Q "C:\Program Files\SplitKVM" >nul 2>&1',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+
+  // Only delete the legacy MWB service if it actually points at the old SplitKVM folder.
+  if RegQueryStringValue(HKLM, 'SYSTEM\CurrentControlSet\Services\PowerToys.MWB.Service', 'ImagePath', ImagePath) then
+    if Pos('C:\Program Files\SplitKVM', ImagePath) > 0 then
+      Exec(ExpandConstant('{cmd}'), '/C sc delete "PowerToys.MWB.Service" >nul 2>&1',
+        '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+
+  // Stop the CouchKVM service (net stop waits) and remember if it was running.
+  CouchKvmWasRunning := False;
+  Exec(ExpandConstant('{cmd}'), '/C sc query "{#ServiceName}" | find "RUNNING" >nul',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  if ResultCode = 0 then
+    CouchKvmWasRunning := True;
+  Exec(ExpandConstant('{cmd}'), '/C net stop "{#ServiceName}" >nul 2>&1',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+
+  // Kill only CouchKVM.exe / CouchKVM.Helper.exe running from the install dir.
+  Exec(ExpandConstant('{powershell}'),
+    '-NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -in ''CouchKVM.exe'',''CouchKVM.Helper.exe'' -and $_.ExecutablePath -like ''{app}\*'' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
+begin
+  if (CurStep = ssPostInstall) and CouchKvmWasRunning then
+    Exec(ExpandConstant('{cmd}'), '/C net start "{#ServiceName}" >nul 2>&1',
+      '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
