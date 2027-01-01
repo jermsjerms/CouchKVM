@@ -10,6 +10,7 @@
 //     2009-... modified by Truong Do (TruongDo).
 //     2023- Included in PowerToys.
 // </history>
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -48,8 +49,67 @@ namespace MouseWithoutBorders.Class
             return injectedInput;
         }
 
+        // Secure-desktop (UAC) coverage state for the injection thread.
+        private static IntPtr secureDesktopHandle = IntPtr.Zero;
+        private static IntPtr savedDesktopHandle = IntPtr.Zero;
+
+        // When the UAC secure desktop is active, input injected from a thread on
+        // the Default desktop is not delivered to it. Switch this thread onto the
+        // Winlogon desktop while the secure desktop is up, so SendInput reaches
+        // the UAC dialog. Restores automatically when the secure desktop closes.
+        private static void EnsureSecureDesktopInjection()
+        {
+            try
+            {
+                if (Common.RunOnLogonDesktop)
+                {
+                    return; // This instance already runs on the Winlogon desktop.
+                }
+
+                string inputDesktop = WinAPI.GetInputDesktop();
+                bool secureDesktopActive = inputDesktop.Equals("Winlogon", StringComparison.OrdinalIgnoreCase);
+
+                if (secureDesktopActive)
+                {
+                    if (secureDesktopHandle != IntPtr.Zero)
+                    {
+                        return; // Already switched.
+                    }
+
+                    IntPtr hWinlogon = NativeMethods.OpenDesktop("Winlogon", 0, false, NativeMethods.DESKTOP_READOBJECTS | NativeMethods.DESKTOP_WRITEOBJECTS);
+                    if (hWinlogon == IntPtr.Zero)
+                    {
+                        return; // No access; fall back to normal injection.
+                    }
+
+                    savedDesktopHandle = NativeMethods.GetThreadDesktop(NativeMethods.GetCurrentThreadId());
+                    _ = NativeMethods.SetThreadDesktop(hWinlogon);
+                    secureDesktopHandle = hWinlogon;
+                    Logger.Log("Injection thread switched to Winlogon desktop for UAC/secure-desktop coverage.");
+                }
+                else if (secureDesktopHandle != IntPtr.Zero)
+                {
+                    if (savedDesktopHandle != IntPtr.Zero)
+                    {
+                        _ = NativeMethods.SetThreadDesktop(savedDesktopHandle);
+                    }
+
+                    NativeMethods.CloseHandle(secureDesktopHandle);
+                    secureDesktopHandle = IntPtr.Zero;
+                    savedDesktopHandle = IntPtr.Zero;
+                    Logger.Log("Injection thread restored to the user desktop.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("EnsureSecureDesktopInjection: " + ex.Message);
+            }
+        }
+
         private static uint SendInputEx(NativeMethods.INPUT input)
         {
+            EnsureSecureDesktopInjection();
+
             Common.PaintCount = 0;
 
             uint rv = 0;
