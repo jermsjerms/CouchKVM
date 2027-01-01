@@ -37,8 +37,8 @@ Filename: "sc.exe"; Parameters: "create {#ServiceName} binPath= ""{app}\{#Servic
 Filename: "sc.exe"; Parameters: "description {#ServiceName} ""Launches CouchKVM on the active console session."" "; Flags: runhidden
 Filename: "netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#FireWallRule}"""; Flags: runhidden
 Filename: "netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#FireWallRule}"" dir=in action=allow program=""{app}\{#MyAppExeName}"" profile=private"; Flags: runhidden
-Filename: "sc.exe"; Parameters: "config {#ServiceName} start= auto"; Description: "Start CouchKVM automatically when Windows starts"; Flags: runhidden postinstall skipifsilent
-Filename: "sc.exe"; Parameters: "start {#ServiceName}"; Description: "Start the CouchKVM service now"; Flags: runhidden postinstall skipifsilent
+Filename: "sc.exe"; Parameters: "config {#ServiceName} start= auto"; Description: "Start CouchKVM automatically when Windows starts"; Flags: runhidden postinstall skipifsilent runascurrentuser unchecked
+Filename: "sc.exe"; Parameters: "start {#ServiceName}"; Description: "Start the CouchKVM service now"; Flags: runhidden postinstall skipifsilent runascurrentuser
 Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Description: "Launch CouchKVM now"; Flags: postinstall nowait skipifsilent
 Filename: "{win}\System32\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -NonInteractive -Command ""$s=New-Object -ComObject WScript.Shell;$c=$s.CreateShortcut('{userdesktop}\CouchKVM.lnk');$c.TargetPath='{app}\{#MyAppExeName}';$c.WorkingDirectory='{app}';$c.Save()"""; Description: "Create a desktop shortcut for CouchKVM"; Flags: runhidden postinstall skipifsilent
 
@@ -57,19 +57,16 @@ var
   ImagePath: String;
 begin
   Result := '';
-  // Remove legacy SplitKVM / PowerToys-era leftovers so upgrades are clean.
-  Exec(ExpandConstant('{cmd}'),
-    '/C sc stop "PowerToys.MWB.Service" >nul 2>&1 & ' +
-    'sc delete "PowerToys.MWB.Service" >nul 2>&1 & ' +
-    'netsh advfirewall firewall delete rule name="SplitKVM MouseWithoutBorders" >nul 2>&1 & ' +
-    'rmdir /S /Q "C:\Program Files\SplitKVM" >nul 2>&1',
-    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-
-  // Only delete the legacy MWB service if it actually points at the old SplitKVM folder.
+  // Remove legacy SplitKVM leftovers. The PowerToys.MWB.Service name also belongs to real
+  // PowerToys, so only touch it when it points at the old SplitKVM folder.
   if RegQueryStringValue(HKLM, 'SYSTEM\CurrentControlSet\Services\PowerToys.MWB.Service', 'ImagePath', ImagePath) then
     if Pos('C:\Program Files\SplitKVM', ImagePath) > 0 then
-      Exec(ExpandConstant('{cmd}'), '/C sc delete "PowerToys.MWB.Service" >nul 2>&1',
+      Exec(ExpandConstant('{cmd}'), '/C net stop "PowerToys.MWB.Service" >nul 2>&1 & sc delete "PowerToys.MWB.Service" >nul 2>&1',
         '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec(ExpandConstant('{cmd}'),
+    '/C netsh advfirewall firewall delete rule name="SplitKVM MouseWithoutBorders" >nul 2>&1 & ' +
+    'rmdir /S /Q "C:\Program Files\SplitKVM" >nul 2>&1',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 
   // Stop the CouchKVM service (net stop waits) and remember if it was running.
   CouchKvmWasRunning := False;

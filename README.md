@@ -1,4 +1,4 @@
-﻿# CouchKVM
+# CouchKVM
 
 [![Made with Claude](https://img.shields.io/badge/Made%20with-Claude-D97757?style=flat-square&logo=claude&logoColor=white)](https://claude.ai)
 ![Platform: Windows 10 | 11](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)
@@ -103,6 +103,11 @@ Each release's notes are pulled automatically from the section between the marke
 below by the release workflow. Keep the current version's notes here.
 
 <!-- RELEASE-NOTES:START -->
+## v1.0.3
+
+- Installer no longer removes the Mouse Without Borders service that belongs to PowerToys
+- Finish page: the service options now run with administrator rights, and automatic start is unticked by default
+- Finish page: options to launch CouchKVM and to create a desktop shortcut
 ## v1.0.2
 
 - Auto-start now happens when Windows boots, not at logon, so the admin window and lock screen are covered
