@@ -86,16 +86,7 @@ internal sealed class DpapiPairingKeyCodec : PairingKeyCodec
         const string prefix = EncryptedPrefix + EncryptedVersion;
         if (value?.StartsWith(prefix, StringComparison.Ordinal) != true)
         {
-            // Keys stored by a non-SYSTEM (passthrough) instance are plaintext.
-            // Accept them as-is so the winlogon/SYSTEM instance can use the same
-            // pairing key; otherwise it ends up with no key, never creates the
-            // input socket, and cannot register as the UAC/secure-desktop owner.
-            if (string.IsNullOrEmpty(value))
-            {
-                throw new CryptographicException("Missing encrypted pairing key payload.");
-            }
-
-            return value;
+            throw new CryptographicException("Missing or unsupported encrypted pairing key prefix.");
         }
 
         byte[] encrypted;
