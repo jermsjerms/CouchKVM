@@ -1,4 +1,4 @@
-﻿; CouchKVM Inno Setup script - built by the Release workflow (pass /DMyAppVersion=x.y.z)
+; CouchKVM Inno Setup script - built by the Release workflow (pass /DMyAppVersion=x.y.z)
 #define MyAppName "CouchKVM"
 #define MyAppExeName "CouchKVM.exe"
 #define ServiceName "CouchKVM.Service"
@@ -82,7 +82,7 @@ begin
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 
   // Kill only CouchKVM.exe / CouchKVM.Helper.exe running from the install dir.
-  Exec(ExpandConstant('{powershell}'),
+  Exec(ExpandConstant('{win}\System32\WindowsPowerShell\v1.0\powershell.exe'),
     '-NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -in ''CouchKVM.exe'',''CouchKVM.Helper.exe'' -and $_.ExecutablePath -like ''{app}\*'' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
