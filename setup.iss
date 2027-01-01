@@ -82,9 +82,10 @@ begin
   Exec(ExpandConstant('{cmd}'), '/C net stop "{#ServiceName}" >nul 2>&1',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 
-  // Kill only CouchKVM.exe / CouchKVM.Helper.exe running from the install dir.
+  // Force-stop the service and kill any CouchKVM process (app, helper, service)
+  // running from the install dir, retrying until the folder is actually unlocked.
   Exec(ExpandConstant('{win}\System32\WindowsPowerShell\v1.0\powershell.exe'),
-    '-NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -in ''CouchKVM.exe'',''CouchKVM.Helper.exe'' -and $_.ExecutablePath -like ''{app}\*'' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"',
+    '-NoProfile -NonInteractive -Command "$ErrorActionPreference=''SilentlyContinue''; Stop-Service ''{#ServiceName}'' -Force; $names=''CouchKVM.exe'',''CouchKVM.Helper.exe'',''CouchKVM.Service.exe''; $deadline=(Get-Date).AddSeconds(20); do { $p=Get-CimInstance Win32_Process | Where-Object { $names -contains $_.Name -and $_.ExecutablePath -like ''{app}\*'' }; if ($p) { $p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Start-Sleep -Milliseconds 500 } } while ($p -and (Get-Date) -lt $deadline)"',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
