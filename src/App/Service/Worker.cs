@@ -149,6 +149,11 @@ namespace MouseWithoutBordersService
                 {
                     path = ReadPersistedLocalAppData();
                 }
+
+                if (string.IsNullOrEmpty(path))
+                {
+                    path = ReadPersistedRegistryLocalAppData();
+                }
             }
 
             if (!string.IsNullOrEmpty(path))
@@ -203,6 +208,21 @@ namespace MouseWithoutBordersService
                 if (stringSid != IntPtr.Zero) { CloseHandle(stringSid); }
                 if (tokenUser != IntPtr.Zero) { CloseHandle(tokenUser); }
                 if (token != IntPtr.Zero) { CloseHandle(token); }
+            }
+        }
+
+        private static string ReadPersistedRegistryLocalAppData()
+        {
+            try
+            {
+                using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+                using var key = baseKey.OpenSubKey(@"SOFTWARE\CouchKVM");
+                string value = key?.GetValue("LastLocalAppData") as string;
+                return string.IsNullOrEmpty(value) ? null : value;
+            }
+            catch
+            {
+                return null;
             }
         }
 

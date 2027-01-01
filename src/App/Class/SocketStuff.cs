@@ -17,6 +17,7 @@ using System.ServiceProcess;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using SettingsHelper = Microsoft.PowerToys.Settings.UI.Library.Utilities.Helper;
 using MouseWithoutBorders.Core;
 
 // <summary>
@@ -259,10 +260,30 @@ namespace MouseWithoutBorders.Class
                 if (Common.RunOnLogonDesktop)
                 {
                     // This SYSTEM instance will own the input socket (UAC/SYSTEM coverage).
+                    // Signal ownership with a heartbeat file in the user's LocalAppData.
                     try
                     {
-                        winlogonInputOwnerMarker = new EventWaitHandle(false, EventResetMode.ManualReset, WinlogonInputOwnerMarkerName, out _);
-                        Logger.Log("Winlogon instance registered as input socket owner (UAC/SYSTEM coverage).");
+                        string marker = WinlogonOwnerMarkerPath();
+                        if (marker != null)
+                        {
+                            Directory.CreateDirectory(Path.GetDirectoryName(marker));
+                            File.WriteAllText(marker, Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture));
+                            winlogonOwnerHeartbeat = new System.Threading.Timer(
+                                _ =>
+                                {
+                                    try
+                                    {
+                                        File.WriteAllText(marker, Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture));
+                                    }
+                                    catch
+                                    {
+                                    }
+                                },
+                                null,
+                                TimeSpan.FromSeconds(30),
+                                TimeSpan.FromSeconds(30));
+                            Logger.Log("Winlogon instance registered as input socket owner (UAC/SYSTEM coverage).");
+                        }
                     }
                     catch (Exception ex)
                     {
@@ -515,18 +536,41 @@ namespace MouseWithoutBorders.Class
         // by a SYSTEM process, and UIPI blocks injection from High-IL (admin) into
         // SYSTEM. The winlogon (SYSTEM) instance therefore owns the message socket
         // and injects all remote input; the default-desktop instance yields the bind.
-        private static EventWaitHandle winlogonInputOwnerMarker;
-        private const string WinlogonInputOwnerMarkerName = "Global\\CouchKVM-WinlogonInputOwner";
+        // Ownership is signaled by a heartbeat file in the user's LocalAppData (both
+        // instances can read/write it without DACL trouble): the winlogon instance
+        // writes its PID every 30s; the yielding instance verifies the PID is alive
+        // and the heartbeat is fresh.
+        private const string WinlogonOwnerMarkerRelPath = @"SplitKVM\winlogon-input-owner.txt";
+        private static System.Threading.Timer winlogonOwnerHeartbeat;
         private static bool skipMessageListener;
+
+        private static string WinlogonOwnerMarkerPath()
+        {
+            string baseDir = SettingsHelper.UserLocalAppDataPath;
+            return string.IsNullOrEmpty(baseDir) ? null : Path.Combine(baseDir, WinlogonOwnerMarkerRelPath);
+        }
 
         private static bool WinlogonInputOwnerAlive()
         {
             try
             {
-                using EventWaitHandle ev = EventWaitHandle.OpenExisting(WinlogonInputOwnerMarkerName);
-                return ev != null;
+                string marker = WinlogonOwnerMarkerPath();
+                if (marker == null || !File.Exists(marker))
+                {
+                    return false;
+                }
+
+                var info = new FileInfo(marker);
+                if ((DateTime.Now - info.LastWriteTime).TotalSeconds > 120)
+                {
+                    return false; // Stale heartbeat: the winlogon instance is gone.
+                }
+
+                int pid = int.Parse(File.ReadAllText(marker).Trim(), CultureInfo.InvariantCulture);
+                using Process p = Process.GetProcessById(pid);
+                return p != null;
             }
-            catch (WaitHandleCannotBeOpenedException)
+            catch
             {
                 return false;
             }

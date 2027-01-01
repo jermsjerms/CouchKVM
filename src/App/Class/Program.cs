@@ -141,6 +141,20 @@ namespace MouseWithoutBorders.Class
                 string dir = @"C:\ProgramData\SplitKVM";
                 Directory.CreateDirectory(dir);
                 File.WriteAllText(Path.Combine(dir, "lastLocalAppData.txt"), path);
+
+                // Also hand the path off via the registry: the ProgramData file can
+                // carry restrictive ACLs that block writes, whereas HKLM is writable
+                // by this (elevated) instance and readable by the SYSTEM service.
+                try
+                {
+                    using var regBase = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+                    using var regKey = regBase.CreateSubKey(@"SOFTWARE\CouchKVM");
+                    regKey?.SetValue("LastLocalAppData", path, RegistryValueKind.String);
+                }
+                catch (Exception regEx)
+                {
+                    Logger.Log("Could not persist LocalAppData path to registry: " + regEx.Message);
+                }
             }
             catch (Exception ex)
             {
