@@ -79,6 +79,7 @@ namespace MouseWithoutBorders.Class
                     IntPtr hWinlogon = NativeMethods.OpenDesktop("Winlogon", 0, false, NativeMethods.DESKTOP_READOBJECTS | NativeMethods.DESKTOP_WRITEOBJECTS);
                     if (hWinlogon == IntPtr.Zero)
                     {
+                        Logger.Log($"Could not open the Winlogon desktop (Win32 error {Marshal.GetLastWin32Error()}); UAC prompts will not receive injected input.");
                         return; // No access; fall back to normal injection.
                     }
 
@@ -139,7 +140,7 @@ namespace MouseWithoutBorders.Class
                     input64.mi.dwExtraInfo = input.mi.dwExtraInfo;
                 }
 
-                if (input.type == 0 && (input.mi.dwFlags & (int)NativeMethods.MOUSEEVENTF.MOVE) != 0 && NativeMethods.InjectMouseInputAvailable)
+                if (input.type == 0 && (input.mi.dwFlags & (int)NativeMethods.MOUSEEVENTF.MOVE) != 0 && NativeMethods.InjectMouseInputAvailable && secureDesktopHandle == IntPtr.Zero)
                 {
                     Injector.InjectMouseInput(new[] { MouseInputToInjectedInputMouseInfo(input64.mi) });
                 }
@@ -151,7 +152,7 @@ namespace MouseWithoutBorders.Class
             }
             else
             {
-                if (input.type == 0 && (input.mi.dwFlags & (int)NativeMethods.MOUSEEVENTF.MOVE) != 0 && NativeMethods.InjectMouseInputAvailable)
+                if (input.type == 0 && (input.mi.dwFlags & (int)NativeMethods.MOUSEEVENTF.MOVE) != 0 && NativeMethods.InjectMouseInputAvailable && secureDesktopHandle == IntPtr.Zero)
                 {
                     Injector.InjectMouseInput(new[] { MouseInputToInjectedInputMouseInfo(input.mi) });
                 }
