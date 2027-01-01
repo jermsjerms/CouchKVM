@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation
+﻿// Copyright (c) Microsoft Corporation
 // The Microsoft Corporation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -53,15 +53,6 @@ namespace MouseWithoutBorders.Class
         private static IntPtr secureDesktopHandle = IntPtr.Zero;
         private static IntPtr savedDesktopHandle = IntPtr.Zero;
 
-        // Set when this thread has just switched onto the Winlogon desktop; the UAC
-        // consent window may not exist there yet, so the first keyboard injection is
-        // delayed and retried (see SendInputEx / SendWithKeyboardRetry).
-        private static bool justSwitchedToWinlogon;
-
-        private static bool IsInjectingOnSecureDesktop => secureDesktopHandle != IntPtr.Zero;
-
-        private static int Clamp65535(long value) => value < 0 ? 0 : (value > 65535 ? 65535 : (int)value);
-
         // When the UAC secure desktop is active, input injected from a thread on
         // the Default desktop is not delivered to it. Switch this thread onto the
         // Winlogon desktop while the secure desktop is up, so SendInput reaches
@@ -95,14 +86,7 @@ namespace MouseWithoutBorders.Class
                     savedDesktopHandle = NativeMethods.GetThreadDesktop(NativeMethods.GetCurrentThreadId());
                     _ = NativeMethods.SetThreadDesktop(hWinlogon);
                     secureDesktopHandle = hWinlogon;
-                    justSwitchedToWinlogon = true;
-                    Logger.Log(
-                        $"Injection thread switched to Winlogon desktop for UAC/secure-desktop coverage. " +
-                        $"Primary = ({MachineStuff.PrimaryScreenBounds.Left},{MachineStuff.PrimaryScreenBounds.Top})-" +
-                        $"({MachineStuff.PrimaryScreenBounds.Right},{MachineStuff.PrimaryScreenBounds.Bottom}), " +
-                        $"Virtual = ({MachineStuff.DesktopBounds.Left},{MachineStuff.DesktopBounds.Top})-" +
-                        $"({MachineStuff.DesktopBounds.Right},{MachineStuff.DesktopBounds.Bottom}). " +
-                        "Absolute coordinates are now mapped primary-relative.");
+                    Logger.Log("Injection thread switched to Winlogon desktop for UAC/secure-desktop coverage.");
                 }
                 else if (secureDesktopHandle != IntPtr.Zero)
                 {
@@ -126,19 +110,6 @@ namespace MouseWithoutBorders.Class
         private static uint SendInputEx(NativeMethods.INPUT input)
         {
             EnsureSecureDesktopInjection();
-
-            if (justSwitchedToWinlogon && input.type == 1)
-            {
-                // Give the UAC consent window time to appear on the Winlogon desktop
-                // before sending the first keys, otherwise they can be silently dropped.
-                System.Threading.Thread.Sleep(100);
-                justSwitchedToWinlogon = false;
-                Logger.Log("Delayed first keyboard injection by 100 ms after Winlogon desktop switch.");
-            }
-            else if (!IsInjectingOnSecureDesktop)
-            {
-                justSwitchedToWinlogon = false;
-            }
 
             Common.PaintCount = 0;
 
@@ -176,7 +147,7 @@ namespace MouseWithoutBorders.Class
                 else
                 {
                     NativeMethods.INPUT64[] inputs = { input64 };
-                    rv = SendWithKeyboardRetry(() => NativeMethods.SendInput64(1, inputs, Marshal.SizeOf(input64)), input.type == 1);
+                    rv = NativeMethods.SendInput64(1, inputs, Marshal.SizeOf(input64));
                 }
             }
             else
@@ -188,30 +159,7 @@ namespace MouseWithoutBorders.Class
                 else
                 {
                     NativeMethods.INPUT[] inputs = { input };
-                    rv = SendWithKeyboardRetry(() => NativeMethods.SendInput(1, inputs, Marshal.SizeOf(input)), input.type == 1);
-                }
-            }
-
-            return rv;
-        }
-
-        // The UAC consent window can take a moment to appear on the Winlogon desktop.
-        // If a keyboard injection is dropped (SendInput returns 0), retry briefly.
-        private static uint SendWithKeyboardRetry(Func<uint> send, bool isKeyboard)
-        {
-            uint rv = send();
-            if (rv == 0 && isKeyboard)
-            {
-                for (int attempt = 1; attempt <= 3 && rv == 0; attempt++)
-                {
-                    System.Threading.Thread.Sleep(50);
-                    rv = send();
-                    Logger.Log($"Keyboard SendInput retry {attempt} returned {rv}.");
-                }
-
-                if (rv == 0)
-                {
-                    Logger.Log("Keyboard injection on secure desktop failed after retries (SendInput returned 0).");
+                    rv = NativeMethods.SendInput(1, inputs, Marshal.SizeOf(input));
                 }
             }
 
@@ -275,31 +223,13 @@ namespace MouseWithoutBorders.Class
             uint rv = 0;
             NativeMethods.INPUT mouse_input = default;
 
+            long w65535 = (MachineStuff.DesktopBounds.Right - MachineStuff.DesktopBounds.Left) * 65535 / Common.ScreenWidth;
+            long h65535 = (MachineStuff.DesktopBounds.Bottom - MachineStuff.DesktopBounds.Top) * 65535 / Common.ScreenHeight;
+            long l65535 = MachineStuff.DesktopBounds.Left * 65535 / Common.ScreenWidth;
+            long t65535 = MachineStuff.DesktopBounds.Top * 65535 / Common.ScreenHeight;
             mouse_input.type = 0;
-            long dx;
-            long dy;
-            if (IsInjectingOnSecureDesktop)
-            {
-                // The secure desktop only covers the primary monitor and its coordinate
-                // space is primary-relative. The wire format (md.X/md.Y) is already
-                // normalized to the controller's primary screen, so map it 1:1 and clamp.
-                dx = Clamp65535(md.X);
-                dy = Clamp65535(md.Y);
-                if (md.dwFlags != WM.WM_MOUSEMOVE)
-                {
-                    Logger.Log($"SendMouse on secure desktop: md = ({md.X},{md.Y}), dwFlags = {md.dwFlags} -> dx,dy = ({dx},{dy}).");
-                }
-            }
-            else
-            {
-                long w65535 = (MachineStuff.DesktopBounds.Right - MachineStuff.DesktopBounds.Left) * 65535 / Common.ScreenWidth;
-                long h65535 = (MachineStuff.DesktopBounds.Bottom - MachineStuff.DesktopBounds.Top) * 65535 / Common.ScreenHeight;
-                long l65535 = MachineStuff.DesktopBounds.Left * 65535 / Common.ScreenWidth;
-                long t65535 = MachineStuff.DesktopBounds.Top * 65535 / Common.ScreenHeight;
-                dx = (md.X * w65535 / 65535) + l65535;
-                dy = (md.Y * h65535 / 65535) + t65535;
-            }
-
+            long dx = (md.X * w65535 / 65535) + l65535;
+            long dy = (md.Y * h65535 / 65535) + t65535;
             mouse_input.mi.dx = (int)dx;
             mouse_input.mi.dy = (int)dy;
             mouse_input.mi.mouseData = md.WheelDelta;
@@ -367,25 +297,13 @@ namespace MouseWithoutBorders.Class
         {
             NativeMethods.INPUT mouse_input = default;
 
+            long w65535 = (MachineStuff.DesktopBounds.Right - MachineStuff.DesktopBounds.Left) * 65535 / Common.ScreenWidth;
+            long h65535 = (MachineStuff.DesktopBounds.Bottom - MachineStuff.DesktopBounds.Top) * 65535 / Common.ScreenHeight;
+            long l65535 = MachineStuff.DesktopBounds.Left * 65535 / Common.ScreenWidth;
+            long t65535 = MachineStuff.DesktopBounds.Top * 65535 / Common.ScreenHeight;
             mouse_input.type = 0;
-            long dx;
-            long dy;
-            if (IsInjectingOnSecureDesktop)
-            {
-                // Secure desktop: coordinates are primary-monitor-relative only.
-                dx = Clamp65535((long)(x - MachineStuff.PrimaryScreenBounds.Left) * 65535 / (MachineStuff.PrimaryScreenBounds.Right - MachineStuff.PrimaryScreenBounds.Left));
-                dy = Clamp65535((long)(y - MachineStuff.PrimaryScreenBounds.Top) * 65535 / (MachineStuff.PrimaryScreenBounds.Bottom - MachineStuff.PrimaryScreenBounds.Top));
-            }
-            else
-            {
-                long w65535 = (MachineStuff.DesktopBounds.Right - MachineStuff.DesktopBounds.Left) * 65535 / Common.ScreenWidth;
-                long h65535 = (MachineStuff.DesktopBounds.Bottom - MachineStuff.DesktopBounds.Top) * 65535 / Common.ScreenHeight;
-                long l65535 = MachineStuff.DesktopBounds.Left * 65535 / Common.ScreenWidth;
-                long t65535 = MachineStuff.DesktopBounds.Top * 65535 / Common.ScreenHeight;
-                dx = (x * w65535 / 65535) + l65535;
-                dy = (y * h65535 / 65535) + t65535;
-            }
-
+            long dx = (x * w65535 / 65535) + l65535;
+            long dy = (y * h65535 / 65535) + t65535;
             mouse_input.mi.dx = (int)dx;
             mouse_input.mi.dy = (int)dy;
 
