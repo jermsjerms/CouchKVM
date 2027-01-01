@@ -1069,7 +1069,7 @@ internal static class MachineStuff
 #pragma warning restore SA1307
 
     private static string OneInstanceEventName() =>
-        $"Global\\{Application.ProductName}-{FrmAbout.AssemblyVersion}-{WinAPI.GetMyDesktop()}-{Common.CurrentProcess.SessionId}";
+        $"Global\\{Application.ProductName}-{FrmAbout.AssemblyVersion}-{WinAPI.GetMyDesktop()}-{Process.GetCurrentProcess().SessionId}";
 
     internal static bool ClaimDesktopInstance()
     {
