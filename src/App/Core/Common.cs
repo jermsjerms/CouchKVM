@@ -428,6 +428,20 @@ internal static class Common
 
     private static void InvokeInFormThread(System.Windows.Forms.Form form, int threadId, Action action, bool blocking)
     {
+        if (form == null && Thread.CurrentThread.ManagedThreadId == threadId)
+        {
+            // The form isn't up yet (e.g., winlogon instance before FrmScreen_Shown):
+            // run inline on this thread instead of silently dropping the action.
+            action();
+            return;
+        }
+
+        if (form == null && !sInvokeDropLogged)
+        {
+            sInvokeDropLogged = true;
+            Logger.Log("InvokeInFormThread: form is null and caller is not the form thread; action dropped once.");
+        }
+
         if (form != null)
         {
             int currentThreadId = Thread.CurrentThread.ManagedThreadId;
@@ -1265,8 +1279,17 @@ internal static class Common
         }
     }
 
+    private static bool sReopenSocketDiagLogged;
+    private static bool sInvokeDropLogged;
+
     internal static void ReopenSockets(bool byUser)
     {
+        if (!sReopenSocketDiagLogged)
+        {
+            sReopenSocketDiagLogged = true;
+            Logger.Log($"ReopenSockets: byUser={byUser}, MyKeyEmpty={string.IsNullOrWhiteSpace(Encryption.MyKey)}, MainFormNull={MainForm == null}, RunOnLogonDesktop={RunOnLogonDesktop}.");
+        }
+
         DoSomethingInUIThread(
             () =>
         {
