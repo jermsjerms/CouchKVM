@@ -103,26 +103,20 @@ Each release's notes are pulled automatically from the section between the marke
 below by the release workflow. Keep the current version's notes here.
 
 <!-- RELEASE-NOTES:START -->
-## v1.0.3
+## v1.0.4
 
-- Installer no longer removes the Mouse Without Borders service that belongs to PowerToys
-- Finish page: the service options now run with administrator rights, and automatic start is unticked by default
-- Finish page: options to launch CouchKVM and to create a desktop shortcut
-## v1.0.2
+### Fixed
+- **Laptop keyboard now types on the TV/PC screen** — a single-owner input-socket handshake (winlogon PID heartbeat + registry handoff) makes keyboard and mouse events cross reliably between machines, with no double-binding
+- Winlogon (SYSTEM) instance self-heals at launch: if the ownership heartbeat is stale or missing, the service is stopped/restarted so it respawns cleanly
+- Registry handoff (`HKLM\SOFTWARE\CouchKVM\LastLocalAppData`) now runs before the ACL-blocked ProgramData write, so the handoff is never skipped
+- Default/elevated instance yields the input socket to the winlogon instance instead of binding it concurrently
 
-- Auto-start now happens when Windows boots, not at logon, so the admin window and lock screen are covered
-- New installer option (unchecked by default): *Enable admin window and lock screen support* sets the CouchKVM service to start automatically with Windows; you can also enable it later via *Start automatically with Windows* under Other Options, then restart
-- Installer now stops the CouchKVM service during upgrade and restarts it afterwards if it was running, and only kills CouchKVM.exe / CouchKVM.Helper.exe processes launched from the install directory
-- Firewall rule is deleted before being re-added, so stale rules no longer accumulate
-- Portable zip: CouchKVM.exe is located inside the publish folder
+### Added
+- SYSTEM-owned winlogon input layer with heartbeat-based ownership handoff
+- Secure-desktop (UAC) injection coverage: the injection thread switches to the Winlogon desktop while the secure desktop is up, so UAC prompts can receive remote input
+- CI test builds can run from branch refs (zip filename sanitized for `/` in branch names)
 
-## v1.0.1
-
-- Full rebrand to **CouchKVM**: executables renamed to `CouchKVM.exe`, `CouchKVM.Helper.exe` and `CouchKVM.Service.exe`; install folder is now `C:\Program Files\CouchKVM`
-- Windows service, firewall rule and Start Menu entries renamed accordingly (service `CouchKVM.Service`, rule `CouchKVM`)
-- New Inno Setup installer (`CouchKVM-Setup-1.0.1.exe`) that automatically removes legacy SplitKVM/PowerToys-era services, processes, firewall rules and install folders when upgrading
-- Satellite resource folders trimmed to English only, greatly shrinking the installer
-- Existing pairing and security settings are preserved across the upgrade
-
+### Known issues
+- The UAC Yes/No consent buttons may not accept remote clicks/keys on the secure desktop yet (the cursor reaches it; click/keyboard injection there is still being tuned)
 <!-- RELEASE-NOTES:END -->
 
