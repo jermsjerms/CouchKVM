@@ -1071,7 +1071,14 @@ internal static class MachineStuff
     private static string OneInstanceEventName() =>
         $"Global\\{Application.ProductName}-{FrmAbout.AssemblyVersion}-{WinAPI.GetMyDesktop()}-{Process.GetCurrentProcess().SessionId}";
 
-    internal static bool ClaimDesktopInstance(int attempts = 1)
+    internal enum DesktopSlotClaim
+    {
+        Claimed,
+        Taken,
+        HeldByHigherPrivilege,
+    }
+
+    internal static DesktopSlotClaim ClaimDesktopInstance(int attempts = 1)
     {
         for (int i = 0; ; i++)
         {
@@ -1080,20 +1087,19 @@ internal static class MachineStuff
                 oneInstanceCheck = new EventWaitHandle(false, EventResetMode.ManualReset, OneInstanceEventName(), out bool created);
                 if (created)
                 {
-                    return true;
+                    return DesktopSlotClaim.Claimed;
                 }
             }
             catch (UnauthorizedAccessException)
             {
-                // Slot event exists but was created by a higher-privilege instance
-                // (e.g., SYSTEM) whose DACL we cannot open. Treat the slot as taken.
-                Logger.Log("One-instance slot is held by a higher-privilege instance; exiting.");
-                return false;
+                // Slot event was created by a higher-privilege (SYSTEM) instance
+                // whose DACL we cannot open. Only an elevated process can take over.
+                return DesktopSlotClaim.HeldByHigherPrivilege;
             }
 
             if (i >= attempts - 1)
             {
-                return false;
+                return DesktopSlotClaim.Taken;
             }
 
             // Another instance may be handing off this slot. Give the outgoing

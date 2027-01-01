@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation
+﻿// Copyright (c) Microsoft Corporation
 // The Microsoft Corporation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -88,13 +88,13 @@ namespace MouseWithoutBordersService
 
                     // END
                     LogDebug($"Executing {me} default, {NativeMethods.WTSGetActiveConsoleSessionId()}");
-                rv += NativeMethods.CreateProcessAsSystemAccountOnSpecificDesktop(me + " \"default\" " + " \"" + userLocalAppDataPath + "\"", "default", noOfTry) ? 1 : 0;
+                // rv += NativeMethods.CreateProcessAsSystemAccountOnSpecificDesktop(me + " \"default\" " + " \"" + userLocalAppDataPath + "\"", "default", noOfTry) ? 1 : 0;  // Not spawned: the elevated user instance owns the default desktop.
 
                     if (appSessionId >= 0 && appSessionId != NativeMethods.WTSGetActiveConsoleSessionId())
                     {
                         Thread.Sleep(1000);
                         LogDebug($"Executing {me} default, {(appSessionId >= 0 ? appSessionId : (int)NativeMethods.WTSGetActiveConsoleSessionId())}");
-                rv += NativeMethods.CreateProcessAsSystemAccountOnSpecificDesktop(me + " \"default\" " + " \"" + userLocalAppDataPath + "\"", "default", noOfTry, appSessionId) ? 1 : 0;
+                // rv += NativeMethods.CreateProcessAsSystemAccountOnSpecificDesktop(me + " \"default\" " + " \"" + userLocalAppDataPath + "\"", "default", noOfTry, appSessionId) ? 1 : 0;  // Not spawned: the elevated user instance owns the default desktop.
 
                         Thread.Sleep(1000);
                         LogDebug("Executing " + me + " \"winlogon\" on session " + appSessionId.ToString(CultureInfo.InvariantCulture));
@@ -261,7 +261,7 @@ namespace MouseWithoutBordersService
 
                 Process[] p = Process.GetProcessesByName(processName);
                 processCount = p != null ? p.Length : 0;
-                expectedRunCount = 2;
+                expectedRunCount = 1; // winlogon only; the elevated user instance owns the default desktop.
                 LogDebug($"successRunCount = {successRunCount}, processCount = {processCount}");
 
                 if (isLoggingOff || isByWindows)
@@ -282,9 +282,9 @@ namespace MouseWithoutBordersService
                     Thread.Sleep(30000);
 
                     p = Process.GetProcessesByName(processName);
-                    if (p == null || p.Length < 2)
+                    if (p == null || p.Length < 1)
                     {
-                        LogDebug("Found none or one process, one more try...");
+                        LogDebug("Found no process, one more try...");
                         successRunCount = RunMeUnderSystemAccount(noOfTry, activeDesktop, userLocalAppDataPath);
                         Thread.Sleep(5000);
                         p = Process.GetProcessesByName(processName);
