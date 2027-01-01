@@ -60,7 +60,7 @@ namespace MouseWithoutBorders.Class
 
         public static bool ShowServiceModeErrorTooltip;
 
-        private static bool TryStartStoppedServiceAndExit()
+        private static void EnsureServiceRunning()
         {
             try
             {
@@ -68,13 +68,13 @@ namespace MouseWithoutBorders.Class
                 using var key = baseKey.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + ServiceName);
                 if (key == null)
                 {
-                    return false; // Service not installed
+                    return; // Service not installed (portable run); user mode only.
                 }
 
                 using var sc = new ServiceController(ServiceName);
                 if (sc.Status != ServiceControllerStatus.Stopped)
                 {
-                    return false; // Already running or starting
+                    return; // Already running or starting.
                 }
 
                 var psi = new ProcessStartInfo("sc.exe", "start " + ServiceName)
@@ -86,16 +86,17 @@ namespace MouseWithoutBorders.Class
                 using var p = Process.Start(psi);
                 if (p == null)
                 {
-                    return false;
+                    return;
                 }
 
                 p.WaitForExit();
                 if (p.ExitCode != 0)
                 {
-                    return false;
+                    Logger.Log("Service start returned a non-zero exit code. Continuing in user mode without admin/UAC coverage.");
+                    return;
                 }
 
-                // Wait briefly for the service-launched instance to take over.
+                // Wait briefly for the service to come up and spawn its instances.
                 for (int i = 0; i < 30 && sc.Status != ServiceControllerStatus.Running; i++)
                 {
                     Thread.Sleep(200);
@@ -104,8 +105,7 @@ namespace MouseWithoutBorders.Class
 
                 if (sc.Status == ServiceControllerStatus.Running)
                 {
-                    Logger.Log("Started service " + ServiceName + ". Exiting so the service-launched instance takes over.");
-                    Environment.Exit(0);
+                    Logger.Log("Started " + ServiceName + " for admin/UAC coverage. This user-mode instance continues on the default desktop.");
                 }
             }
             catch (Exception ex)
@@ -113,8 +113,26 @@ namespace MouseWithoutBorders.Class
                 Logger.Log("Couldn't start the service. Continuing in user mode.");
                 Logger.Log(ex);
             }
+        }
 
-            return false;
+        private static void PersistUserLocalAppDataForService()
+        {
+            try
+            {
+                string path = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                if (string.IsNullOrEmpty(path))
+                {
+                    return;
+                }
+
+                string dir = @"C:\ProgramData\SplitKVM";
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(Path.Combine(dir, "lastLocalAppData.txt"), path);
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Could not persist user LocalAppData path for the service: " + ex.Message);
+            }
         }
         [STAThread]
         private static void Main()
@@ -195,9 +213,25 @@ namespace MouseWithoutBorders.Class
                     }
                 }
 
-                if (!serviceMode && !runningAsSystem && firstArg == string.Empty && Setting.Values.UseService)
+                if (!serviceMode && !runningAsSystem && firstArg == string.Empty)
                 {
-                    TryStartStoppedServiceAndExit();
+                    // Claim this desktop's one-instance slot before starting the
+                    // service, so the service-launched default-desktop instance
+                    // yields to this user-facing instance (tray/UI survive).
+                    if (!MachineStuff.ClaimDesktopInstance())
+                    {
+                        Logger.Log("*** Another instance is already running on this desktop, exiting...");
+                        return;
+                    }
+
+                    // Persist our AppData path so service-launched instances can
+                    // resolve pairing/security settings even if the WTS user-token
+                    // lookup fails.
+                    PersistUserLocalAppDataForService();
+
+                    // Make sure the service is running so admin/UAC/secure-desktop
+                    // coverage exists. Never fatal: continue in user mode on failure.
+                    EnsureServiceRunning();
                 }
 
                 ShutdownWithPowerToys.WaitForPowerToysRunner(etwTrace);

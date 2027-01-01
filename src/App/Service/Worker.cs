@@ -303,7 +303,10 @@ namespace MouseWithoutBordersService
                 Thread.Sleep(1000);
             }
 
-            CmdArgs.StopServiceDelegate();
+            // Keep the service running after spawning its instances: the app checks
+            // this state on launch to guarantee admin/UAC coverage. The spawned
+            // instances are independent processes and do not need the service host.
+            // CmdArgs.StopServiceDelegate();
             return Task.CompletedTask;
         }
 

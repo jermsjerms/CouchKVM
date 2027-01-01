@@ -858,6 +858,51 @@ namespace MouseWithoutBorders
                 checkBoxAutoStart.Checked = !wantAuto;
                 _autoStartUpdating = false;
                 MessageBox.Show(this, "Failed to change the start type of service CouchKVM.Service.", "SplitKVM", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (wantAuto && !StartCouchKvmService())
+            {
+                MessageBox.Show(this, "Auto-start is enabled, but the CouchKVM service could not be started right now. It will start at the next boot.", "SplitKVM", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private bool StartCouchKvmService()
+        {
+            // sc.exe start: 0 = started, 1056 = already running (both are success).
+            return TryScStart(false) || TryScStart(true);
+        }
+
+        private static bool TryScStart(bool elevate)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo("sc.exe", "start CouchKVM.Service")
+                {
+                    UseShellExecute = elevate,
+                    CreateNoWindow = true,
+                };
+                if (elevate)
+                {
+                    psi.Verb = "runas";
+                }
+                else
+                {
+                    psi.RedirectStandardOutput = true;
+                }
+
+                using var p = Process.Start(psi);
+                if (p == null)
+                {
+                    return false;
+                }
+
+                p.WaitForExit();
+                return p.ExitCode == 0 || p.ExitCode == 1056;
+            }
+            catch
+            {
+                return false;
             }
         }
 

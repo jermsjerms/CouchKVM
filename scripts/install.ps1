@@ -96,14 +96,12 @@ $sc.WorkingDirectory = $InstallDir
 $sc.Description = 'Launch CouchKVM'
 $sc.Save()
 
-# --- restore service state ---
-if ($wasRunning) {
-    Write-Host "Restarting service '$ServiceName'..."
-    Start-Service -Name $ServiceName -ErrorAction SilentlyContinue
-}
+# --- start service (default: keep admin/UAC coverage active after install) ---
+Write-Host "Starting service '$ServiceName'..."
+Start-Service -Name $ServiceName -ErrorAction SilentlyContinue
 
 Write-Host ''
-# Service is registered but not started; the app runs in user mode by default.
+# Service is registered and started (best effort) so admin/UAC coverage is active.
 
 Write-Host 'Install complete.' -ForegroundColor Green
 Write-Host 'Next steps:'

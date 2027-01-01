@@ -1068,9 +1068,23 @@ internal static class MachineStuff
     internal static EventWaitHandle oneInstanceCheck;
 #pragma warning restore SA1307
 
+    private static string OneInstanceEventName() =>
+        $"Global\\{Application.ProductName}-{FrmAbout.AssemblyVersion}-{WinAPI.GetMyDesktop()}-{Common.CurrentProcess.SessionId}";
+
+    internal static bool ClaimDesktopInstance()
+    {
+        oneInstanceCheck = new EventWaitHandle(false, EventResetMode.ManualReset, OneInstanceEventName(), out bool created);
+        return created;
+    }
+
     internal static void AssertOneInstancePerDesktopSession()
     {
-        string eventName = $"Global\\{Application.ProductName}-{FrmAbout.AssemblyVersion}-{WinAPI.GetMyDesktop()}-{Common.CurrentProcess.SessionId}";
+        if (oneInstanceCheck != null)
+        {
+            return; // Already claimed earlier in this process (e.g., at startup).
+        }
+
+        string eventName = OneInstanceEventName();
         oneInstanceCheck = new EventWaitHandle(false, EventResetMode.ManualReset, eventName, out bool created);
 
         if (!created)
