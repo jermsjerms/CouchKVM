@@ -13,6 +13,7 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Security.Cryptography;
+using System.ServiceProcess;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -255,6 +256,25 @@ namespace MouseWithoutBorders.Class
                     Common.SocketMutex = new Mutex(false, $"Global\\{Application.ProductName}-{FrmAbout.AssemblyVersion}-FF7CDABE-1015-0904-1103-24670FA5D16E");
                 }
 
+                if (Common.RunOnLogonDesktop)
+                {
+                    // This SYSTEM instance will own the input socket (UAC/SYSTEM coverage).
+                    try
+                    {
+                        winlogonInputOwnerMarker = new EventWaitHandle(false, EventResetMode.ManualReset, WinlogonInputOwnerMarkerName, out _);
+                        Logger.Log("Winlogon instance registered as input socket owner (UAC/SYSTEM coverage).");
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Log("Could not register winlogon input owner marker: " + ex.Message);
+                    }
+                }
+                else if (!Common.RunOnScrSaverDesktop && YieldInputSocketToWinlogon())
+                {
+                    skipMessageListener = true;
+                    Logger.Log("Message socket owned by the winlogon (SYSTEM) instance; this instance will not bind it.");
+                }
+
                 Common.AcquireSocketMutex();
             }
             catch (AbandonedMutexException e)
@@ -491,11 +511,66 @@ namespace MouseWithoutBorders.Class
             }
         }
 
+        // Input-socket ownership for UAC coverage. The UAC consent dialog is owned
+        // by a SYSTEM process, and UIPI blocks injection from High-IL (admin) into
+        // SYSTEM. The winlogon (SYSTEM) instance therefore owns the message socket
+        // and injects all remote input; the default-desktop instance yields the bind.
+        private static EventWaitHandle winlogonInputOwnerMarker;
+        private const string WinlogonInputOwnerMarkerName = "Global\\CouchKVM-WinlogonInputOwner";
+        private static bool skipMessageListener;
+
+        private static bool WinlogonInputOwnerAlive()
+        {
+            try
+            {
+                using EventWaitHandle ev = EventWaitHandle.OpenExisting(WinlogonInputOwnerMarkerName);
+                return ev != null;
+            }
+            catch (WaitHandleCannotBeOpenedException)
+            {
+                return false;
+            }
+        }
+
+        private static bool YieldInputSocketToWinlogon()
+        {
+            // Only wait for a winlogon instance when the service is actually running
+            // or starting; otherwise there is nothing to yield to.
+            try
+            {
+                using var sc = new ServiceController("CouchKVM.Service");
+                if (sc.Status != ServiceControllerStatus.Running && sc.Status != ServiceControllerStatus.StartPending)
+                {
+                    return false;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+
+            for (int i = 0; i < 30; i++) // up to ~15s for the winlogon instance to register
+            {
+                if (WinlogonInputOwnerAlive())
+                {
+                    return true;
+                }
+
+                Thread.Sleep(500);
+            }
+
+            return false;
+        }
+
         private Exception CreateSocket()
         {
             try
             {
-                skMessageServer = new TcpServer(TcpPort + 1, new ParameterizedThreadStart(TCPServerThread));
+                if (!skipMessageListener)
+                {
+                    skMessageServer = new TcpServer(TcpPort + 1, new ParameterizedThreadStart(TCPServerThread));
+                }
+
                 skClipboardServer = new TcpServer(TcpPort, new ParameterizedThreadStart(AcceptConnectionAndSendClipboardData));
             }
             catch (SocketException e)
